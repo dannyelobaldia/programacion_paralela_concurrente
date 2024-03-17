@@ -1,0 +1,19 @@
+# Golbach Serial
+
+## Descripcion
+
+La conjetura de Goldbach dice lo siguiente:
+
+    Para todo numero mayor que 5: 
+        
+        * Si es par, se puede escribir como la suma de dos numeros primos.
+
+        * Si es impar, se puede escribir como la suma de tres numeros primos.
+
+El actual programa extrae los numeros que ingrese el usuario y realiza el analisis de todas las sumas de Goldbach, para luego imprimirlas en la salida.
+
+<!-- Agregar informacion de compilado y utilizacion -->
+
+## Creditos
+
+Dannyel Amir Obaldia Cordero, 2024  \<<dannyel.obaldia@ucr.ac.cr>\>
