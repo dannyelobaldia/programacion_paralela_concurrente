@@ -1,5 +1,15 @@
 # concurrente24a-dannyel-obaldia
 
+## Ejemplos
+
+1. [Hello](./ejemplos/pthreads/hello/)
+
+## Ejercicios
+
+## Tareas
+
+1. [Goldbach Serial](./tareas/goldbach_serial/)
+
 ## Glosario
 
 * Programacion serial
@@ -47,3 +57,10 @@
 * Comunicacion colectiva entre procesos
 
 * Reduccion
+
+## Creditos
+
+>Estudiante: Dannyel Amir Obaldia Cordero \
+>Carne estudiantil: C05588 \
+>Correo: <dannyel.obaldia@ucr.ac.cr> \
+>Marzo, 2024

@@ -16,4 +16,9 @@ El actual programa extrae los numeros que ingrese el usuario y realiza el analis
 
 ## Creditos
 
+>Estudiante: Dannyel Amir Obaldia Cordero \
+>Carne estudiantil: C05588 \
+>Correo: <dannyel.obaldia@ucr.ac.cr> \
+>Marzo, 2024
+
 Dannyel Amir Obaldia Cordero, 2024  \<<dannyel.obaldia@ucr.ac.cr>\>
