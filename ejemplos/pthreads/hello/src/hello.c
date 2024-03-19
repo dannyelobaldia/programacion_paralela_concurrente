@@ -17,9 +17,9 @@ void* greet(void* data);
 */
 int main(void) {
   // create_thread(greet)
-  pthread_t thread; /*Declaracion del thread hijo*/
+  pthread_t thread; /*Declaracion del thread hijo, identificador*/
   // Crear el thread con pthread. 
-  int error = pthread_create(/*thread destino*/ &thread, /*attr*/ NULL
+  int error = pthread_create(/*thread destino*/ &thread, /*attr prioridad*/ NULL
     , /*process*/ greet, /*arg*/ NULL);
   if (error == EXIT_SUCCESS) { // Si no hubo errores
     // print "Hello from main thread"
