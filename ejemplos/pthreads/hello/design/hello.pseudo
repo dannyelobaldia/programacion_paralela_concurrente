@@ -1,8 +1,10 @@
+/*Proceso principal o padre, del que nace el otro thread*/
 procedure main:
-  create_thread(greet)
+  create_thread(greet) /*Creacion del thread*/
   print "Hello from main thread"
 end procedure
 
-procedure greet:
+/*Proceso hijo en otro thread*/
+procedure greet: 
   print "Hello from secondary thread"
 end procedure

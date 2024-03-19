@@ -6,21 +6,29 @@
 // #include <unistd.h>
 
 /**
- * @brief ...
+ * @brief Proceso hijo que imprime un mensaje desde un thread secundario.
+ * @param data Placeholder para datos a futuro.
  */
 void* greet(void* data);
 
 // procedure main:
+/**
+ * @brief Proceso padre que controla el thread hijo e imprime un mensaje.
+*/
 int main(void) {
   // create_thread(greet)
-  pthread_t thread;
-  int error = pthread_create(&thread, /*attr*/ NULL, greet, /*arg*/ NULL);
-  if (error == EXIT_SUCCESS) {
+  pthread_t thread; /*Declaracion del thread hijo*/
+  // Crear el thread con pthread. 
+  int error = pthread_create(/*thread destino*/ &thread, /*attr*/ NULL
+    , /*process*/ greet, /*arg*/ NULL);
+  if (error == EXIT_SUCCESS) { // Si no hubo errores
     // print "Hello from main thread"
     // usleep(1);  // indeterminism
     printf("Hello from main thread\n");
-    pthread_join(thread, /*value_ptr*/ NULL);
+    // Esperar al thread hijo para evitar condiciones de carrera
+    pthread_join(/*thread a esperar*/ thread, /*value_ptr*/ NULL); 
   } else {
+    // Mensaje de error
     fprintf(stderr, "Error: could not create secondary thread\n");
   }
   return error;
@@ -31,5 +39,5 @@ void* greet(void* data) {
   (void)data;
   // print "Hello from secondary thread"
   printf("Hello from secondary thread\n");
-  return NULL;
+  return NULL; // No devuelve nada significativo
 }  // end procedure
