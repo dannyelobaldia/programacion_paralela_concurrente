@@ -45,12 +45,13 @@
 
 * Hilo de ejecucion
 
-    >Un "trabajador" que ejecuta una tarea.
+    >Arreglo de valores que el sistema operativo carga en la CPU y permiten
+    >ejecutar codigo en ella. El hilo u orden de una tarea por si misma.
 
 * Indeterminismo
 
-    >Cuando el resultado de un proceso es "aleatorio", es decir, no se crea un
-    >resultado concreto ni consistente.
+    >Es lo que sucede cuando se ejecutan instrucciones concurrentes y
+    >no se puede prececir el orden en que se ejecutaran.
 
 * Memoria privada y compartida
 
@@ -59,14 +60,18 @@
 
 * Espera activa
 
-    >Espera de un hilo a otro que no ha terminado de ejecutarse, para luego
-    >"reunificarse".
+    >Espera de un hilo con el procesador activo a otro que no ha terminado de
+    >ejecutarse, en vez de esperar "dormido" a que suceda un evento".
 
 * Condicion de carrera
 
     >Cuando dos hilos intentan acceder un mismo lugar en la memoria y "chocan".
 
 * Control de concurrencia
+
+    >Ordenamiento de ejecucion de un proceso por dos hilos en el mismo espacio
+    >en memoria a la vez, evitando que se intercalen entre >ellos. "El primero
+    >que llega se ejecuta hasta el final y luego da paso al siguiente".
 
 * Seguridad condicional
 
