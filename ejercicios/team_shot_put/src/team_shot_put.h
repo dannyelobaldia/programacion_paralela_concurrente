@@ -14,8 +14,10 @@
 typedef struct athlete {
   int team;
   int player_num;
-  double best_time;
+  double *best_time;
 } athlete_t;
+
+void* generate_throw(athlete_t *athlete);
 
 /**
  * @brief Random numbers generator.
