@@ -2,6 +2,8 @@
 #ifndef TEAM_SHOT_PUT_H
 #define TEAM_SHOT_PUT_H
 #define _DEFAULT_SOURCE
+#define MAX_THREADS 64
+#define MAX_ATHLETES 32
 
 // HEADERS
 #include <pthread.h>
@@ -17,7 +19,20 @@ typedef struct athlete {
   double *best_time;
 } athlete_t;
 
-void* generate_throw(athlete_t *athlete);
+/**
+ * @brief Generates 3 throws and chooses the best one
+ * @param athlete The estruct athlete_t of a player
+ * @return double *best_throw
+*/
+void* generate_throw(void *athlete);
+
+/**
+ * @brief Calculates the winners for each play and the best team
+ * @param team1 Array of team 1 athletes
+ * @param team2 Array of team 2 athletes
+ * @param num Number of players per team
+*/
+void* print_winner(athlete_t *team1, athlete_t *team2, int num);
 
 /**
  * @brief Random numbers generator.
