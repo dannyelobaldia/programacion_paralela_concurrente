@@ -32,17 +32,19 @@ result 1:2, team 2 wins
 
 ## Compilado y uso
 
-Utilice los comandos de MAke en la consola de comandos, abierta dentro de la carpeta [team_shot_put](./), para ejecutar el programa.
+Utilice los comandos de Make en la consola de comandos, abierta dentro de la carpeta [team_shot_put](./), para ejecutar el programa.
 
     make clean
     make
     make run
 
-El programa le pedira instantaneamente un numero que debe ser impar, de lo contrario saltara un mensaje de error y terminara la ejecucion.
+El programa por defecto ejecutara el juego segun los nucleos de cpu de su computadora. Si desea ingresar otro numero, ingrese el siguiente comando:
+
+    ./bin/team_shot_put
 
 Luego de ingresar el numero, como se muestra en el enunciado, se ejecutara el codigo mostrando los mejores tiempos de todos los atletas y el resultado final.
 
-Hay una limitacion de 32 jugadores por equipo, por lo que no debe ingresar un numero mas grande que ese (para que sea valido, 31).
+Si excede el numero de jugadores posibles para el programa recibira un mensaje de error.
 
 ## Creditos
 

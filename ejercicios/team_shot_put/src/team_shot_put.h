@@ -2,8 +2,6 @@
 #ifndef TEAM_SHOT_PUT_H
 #define TEAM_SHOT_PUT_H
 #define _DEFAULT_SOURCE
-#define MAX_THREADS 64
-#define MAX_ATHLETES 32
 
 // HEADERS
 #include <pthread.h>
@@ -11,6 +9,7 @@
 #include <stdlib.h>
 #include <sys/random.h>
 #include <time.h>
+#include <unistd.h>
 
 // STRUCTS
 typedef struct athlete {
@@ -18,6 +17,13 @@ typedef struct athlete {
   int player_num;
   double *best_time;
 } athlete_t;
+
+/**
+ * @brief Managing function for thread creation and destruction.
+ * @param player_count Number of players per team, inputted by user.
+ * @return error =! 0 if there was a problem in execution.
+*/
+int create_threads(int player_count);
 
 /**
  * @brief Generates 3 throws and chooses the best one

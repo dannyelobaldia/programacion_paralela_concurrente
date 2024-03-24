@@ -3,80 +3,112 @@
 // HEADERS
 #include "team_shot_put.h"
 
-int main() {
-  int num;
+int main(int argc, char* argv[]) {
+  // use system processors as reference
+  int player_count = sysconf(_SC_NPROCESSORS_ONLN) / 2;
+  if (player_count % 2 == 0) {
+    player_count--;
+  }
   srand(time(NULL));
-  scanf("%d", &num);  // input
+  if (argc == 2) {
+    if (sscanf(argv[1], "%d", &player_count) == 1) {
+    } else {
+      fprintf(stderr, "error: invalid thread count\n");
+      return EXIT_FAILURE;
+    }
+  }
 
-  if (num % 2 == 0) {
-    fprintf(stderr, "error: athlete count must be odd");
+  if (player_count % 2 == 0) {
+    fprintf(stderr, "error: athlete count must be odd\n");
     return EXIT_FAILURE;
   }
-  if (num > MAX_ATHLETES) {
-    fprintf(stderr, "error: too many athletes to handle");
-    return EXIT_FAILURE;
-  }
-  // DECLARATIONS
-  pthread_t threads[MAX_THREADS];
-  athlete_t team1[MAX_ATHLETES];
-  athlete_t team2[MAX_ATHLETES];
 
-  // create players
-  int player = 0;
-  for (int i = 0; i < num*2; i++) {
-    athlete_t athlete;  // create athlete
-    athlete.player_num = player + 1;
-    athlete.team = (i % 2) + 1;  // 1 o 2 alternating
-    athlete.best_time = 0;  // initialize
-    if (i % 2 == 0) {  // is even
-      team1[player] = athlete;
-    } else if (i % 2 == 1) {  // is odd
-      team2[player] = athlete;
-      player++;
-    }  // end if
-  }  // end for
-
-  // create threads
-  player = 0;
-  for (int i = 0; i < num*2; i++) {
-    if (i % 2 == 0) {  // is even
-      if (pthread_create(&threads[i], NULL, generate_throw, &team1[player])) {
-        fprintf(stderr, "Error creating thread %d\n", i);
-        return EXIT_FAILURE;
-      }
-    } else if (i % 2 == 1) {  // is odd
-      if (pthread_create(&threads[i], NULL, generate_throw, &team2[player])) {
-        fprintf(stderr, "Error creating thread %d\n", i);
-        return EXIT_FAILURE;
-      }
-      player++;
-    }  // end if
-  }  // end for
-
-  // join threads, receive results
-  player = 0;
-  for (int i = 0; i < num*2; i++) {
-    void* best_time_v;
-    pthread_join(threads[i], &best_time_v);
-
-    if (i % 2 == 0) {
-      team1[player].best_time = (double*) best_time_v;
-    } else if (i % 2 == 1) {
-      team2[player].best_time = (double*) best_time_v;
-      player++;
-    }  // end if
-  }  // end for
-  // call print winner to calculate and print
-  print_winner(team1, team2, num);
-  // free memory
-  for (int i = 0; i < num; i++) {
-    free(team1[i].best_time);
-    free(team2[i].best_time);
-  }  // end for
-
-  return EXIT_SUCCESS;
+  // call manager for threads
+  int error = create_threads(player_count);
+  return error;
 }  // end main()
 
+int create_threads(int player_count) {
+  // DECLARATIONS
+  int error = EXIT_SUCCESS;
+  // create an array of threads
+  pthread_t* threads = (pthread_t*)
+    malloc (player_count * sizeof(pthread_t) * 2);
+  if (threads) {
+    // create teams
+    athlete_t* team1 = (athlete_t*) malloc (player_count * sizeof(athlete_t));
+    athlete_t* team2 = (athlete_t*) malloc (player_count * sizeof(athlete_t));
+    // create players
+    int player = 0;
+    for (int i = 0; i < player_count*2; i++) {
+      athlete_t athlete;  // create athlete
+      athlete.player_num = player + 1;
+      athlete.team = (i % 2) + 1;  // 1 or 2 alternating
+      athlete.best_time = 0;  // initialize
+      if (i % 2 == 0) {  // is even
+        team1[player] = athlete;
+      } else if (i % 2 == 1) {  // is odd
+        team2[player] = athlete;
+        player++;
+      }  // end if
+    }  // end for
+
+    // create threads
+    player = 0;
+    for (int i = 0; i < player_count*2; i++) {
+      if (i % 2 == 0) {  // is even
+        error = pthread_create(&threads[i], NULL, generate_throw
+          , &team1[player]);
+        if (error == EXIT_SUCCESS) {
+        } else {
+          fprintf(stderr, "Error creating thread %d\n", i);
+          error = EXIT_FAILURE;
+          break;
+        }  // end if
+      } else if (i % 2 == 1) {  // is odd
+        error = pthread_create(&threads[i], NULL, generate_throw
+          , &team2[player]);
+        if (error == EXIT_SUCCESS) {
+          player++;
+        } else {
+          fprintf(stderr, "Error creating thread %d\n", i);
+          error = EXIT_FAILURE;
+          break;
+        }  // end if
+      }  // end if
+    }  // end for
+
+    // join threads, receive results
+    if (error == EXIT_SUCCESS) {
+      player = 0;
+      for (int i = 0; i < player_count*2; i++) {
+        void* best_time_v;
+        pthread_join(threads[i], &best_time_v);
+
+        if (i % 2 == 0) {
+          team1[player].best_time = (double*) best_time_v;
+        } else if (i % 2 == 1) {
+          team2[player].best_time = (double*) best_time_v;
+          player++;
+        }  // end if
+      }  // end for
+      // call print winner to calculate and print
+      print_winner(team1, team2, player_count);
+      // free memory
+      for (int i = 0; i < player_count; i++) {
+        free(team1[i].best_time);
+        free(team2[i].best_time);
+      }  // end for
+      free(threads);
+      free(team1);
+      free(team2);
+    }
+  } else {
+    fprintf(stderr, "Error: could not allocate %d threads\n", player_count * 2);
+    error = EXIT_FAILURE;
+  }  // end if
+  return error;
+} // end create_threads
 
 double random_between(double min, double max) {
   return min + (max > min ? ((double) random() / RAND_MAX * (max - min)) : 0);
