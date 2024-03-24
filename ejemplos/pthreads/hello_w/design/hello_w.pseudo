@@ -1,10 +1,14 @@
-/*Proceso principal o padre, del que nace el otro thread*/
-procedure main:
-  create_thread(greet) /*Creacion del thread*/
+// (comment) proceso con argumentos
+procedure main(argc, argv[]):
+  // create thread count as result of converting argv[1] to integer
+  thread count := integer(argv[1])
+  for thread_number := 0 to thread_count do
+    create_thread(greet)  // (comment) cree threads tanto como argv 
+  end
   print "Hello from main thread"
 end procedure
 
-/*Proceso hijo en otro thread*/
-procedure greet: 
-  print "Hello from secondary thread"
+// (comment) recibe el numbero del thread para imprimir
+procedure greet(thread_number): 
+  print "Hello from secondary thread", thread_number
 end procedure
