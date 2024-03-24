@@ -4,11 +4,11 @@
 #define _DEFAULT_SOURCE
 
 //  HEADERS
+#include <inttypes.h>
 #include <pthread.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <inttypes.h>
+#include <stdio.h>
 #include <sys/random.h>
 
 /**
