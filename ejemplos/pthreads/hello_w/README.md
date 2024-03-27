@@ -1,7 +1,7 @@
-# 2.1.1. Hola mundo con hilos
+# 2.2.1. Hola mundo con hilos
 
-## Ejemplo 1. Hola mundo en Pthreads [hello]
+## Ejemplo 2. Hola mundo multiple en Pthreads [hello_w]
 
->Escriba un programa que al correr cree dos hilos, el principal y uno secundario. Ambos hilos deben saludar en la salida estándar con el mensaje "Hello from main thread" y "Hello from secondary thread" respectivamente. Utilice un analizador dinámico de código como las herramientas memcheck y helgrind de Valgrind, o los Google Sanitizers, para asegurarse de que su programa no provoca condiciones de carrera.<
+>Modifique el programa de "hola mundo" para crear una cantidad arbitraria de hilos de ejecución. Cada uno de los cuales imprime "Hello from secondary thread i" en la salida estándar y termina su ejecución. Permita al usuario indicar la cantidad de hilos de ejecución como argumento de la línea de comandos. Si este argumento se omite, suponga la cantidad de CPUs disponibles en el sistema.<
 
 Extraido literalmente de: <http://jeisson.work/concurrente/2022b/material/>

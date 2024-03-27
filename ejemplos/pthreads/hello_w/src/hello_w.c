@@ -65,7 +65,7 @@ int create_threads(uint64_t thread_count) {
 
     // print "Hello from main thread"
     printf("Hello from main thread\n");
-    // separar join del create para romper la serialidad del sistema
+    // (cmt) separar join del create para romper la serialidad del sistema
     for (uint64_t thread_number = 0; thread_number < thread_count
         ; ++thread_number) {
       pthread_join(threads[thread_number], /*value_ptr*/ NULL);
