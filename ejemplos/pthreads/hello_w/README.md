@@ -1,4 +1,4 @@
-# 2.2.1. Hola mundo con hilos
+# 2.2.1. Hola mundo multiple
 
 ## Ejemplo 2. Hola mundo multiple en Pthreads [hello_w]
 
