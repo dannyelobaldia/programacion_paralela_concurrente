@@ -11,10 +11,10 @@ typedef struct sum {
 } sum_t;
 
 typedef struct number {
-    int64_t number;
-    int64_t capacity;
-    int64_t total_sums;
-    sum_t* sums;
+  int64_t number;
+  int64_t capacity;
+  int64_t total_sums;
+  sum_t* sums;
 } number_t;
 
 //public definitions
