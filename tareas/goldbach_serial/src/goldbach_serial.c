@@ -15,6 +15,8 @@ int main() {
     sum_total += calculate_sums(&all_numbers[i]);
   }
 
+  print_all(num_total, sum_total, all_numbers);
+
   for(int i = 0; i < num_total; i++) {
     destruir_arreglo(&all_numbers[i]);
   }
@@ -60,15 +62,33 @@ int64_t read_numbers(number_t** all_numbers) {
 int64_t calculate_sums(number_t* num) {
   int64_t* prime_numbers = NULL;
   int64_t prime_count = calculate_primes(num->number, &prime_numbers);
+
+  // printf("Prime Count: %ld\n", prime_count);
+  //   printf("Prime Numbers:\n");
+  //   for (int64_t i = 0; i < prime_count; i++) {
+  //       printf("%ld ", prime_numbers[i]);
+  //   }
+  //   printf("\n");
+
   int sum_quant = 0;
   
+  printf("%" PRIi64 " IS BEING ANALIZED\n", num->number);
+  int64_t number_copy = 0;
+  number_copy = num->number;
+  if(number_copy < 1) {
+    number_copy = number_copy * -1;
+  }
+
   // with all the primes already counted
-  if(num->number % 2 == 0) {
+  if(number_copy % 2 == 0) {
     // count sums by two
-    for(int64_t i = 0; i < prime_count; i++) {
-      for(int64_t j = i; j < prime_count; j++) {
+    for(int i = 0; i < prime_count; i++) {
+      for(int j = i; j < prime_count; j++) {
         int64_t sum_of_primes = prime_numbers[i]+prime_numbers[j];
-        if(sum_of_primes == num->number) {
+        printf("%d. %" PRIu64 " + %" PRIu64 " = %" PRIu64 "\n", i
+          , prime_numbers[i], prime_numbers[j], sum_of_primes);
+        if(sum_of_primes == number_copy) {
+          printf("IS A MATCH\n");
           // TODO: check if reference to num.sums is correct
           // for simplicity, even numbers have a 0 as the 3rd number
           agregar(num, prime_numbers[i], prime_numbers[j], 0);
@@ -81,7 +101,11 @@ int64_t calculate_sums(number_t* num) {
         for(int k = j; k < prime_count; k++) {
           int64_t sum_of_primes = prime_numbers[i] + prime_numbers[j]
             + prime_numbers[k];
-          if(sum_of_primes == num->number) {
+            printf("%d. %" PRIu64 " + %" PRIu64 " + %" PRIu64 " = %" PRIu64 "\n"
+            , i, prime_numbers[i], prime_numbers[j], prime_numbers[k]
+            , sum_of_primes);
+          if(sum_of_primes == number_copy) {
+            printf("IS A MATCH\n");
             // TODO: check if reference to num.sums is correct
             agregar(num, prime_numbers[i], prime_numbers[j]
               , prime_numbers[k]);
@@ -148,5 +172,47 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers) {
 }
 
 void* print_all(int64_t num_total, int64_t sum_total, number_t* all_numbers) {
+  printf("Total: %" PRIu64 " numbers %" PRIu64 " sums\n", num_total, sum_total);
 
+  for(int i = 0; i < num_total; i++) {
+    printf("%" PRIi64 ": ", all_numbers[i].number);
+
+    // if total_sums == 0 print NA else print quant + sums
+    if(all_numbers[i].total_sums == 0) {
+      printf("NA\n");
+    } else {
+      printf("%" PRIi64 " sums", all_numbers[i].total_sums);
+      //if number is negative, if number is odd or even, print accordingly
+      //else print \n
+      if(all_numbers[i].number < 0) {
+        printf(": ");
+        int64_t quantity = all_numbers[i].total_sums;
+        if(all_numbers[i].number % 2 == 0) {
+          for(int j = 0; j < quantity; j++) {
+            int64_t num1 = all_numbers[i].sums[j].num1;
+            int64_t num2 = all_numbers[i].sums[j].num2;
+            printf("%" PRIu64 " + %" PRIu64, num1, num2);
+            if(j < quantity - 1){
+              printf(", ");
+            }
+          }
+          printf("\n");
+        } else {
+          for(int j = 0; j < quantity; j++) {
+            int64_t num1 = all_numbers[i].sums[j].num1;
+            int64_t num2 = all_numbers[i].sums[j].num2;
+            int64_t num3 = all_numbers[i].sums[j].num3;
+            printf("%" PRIu64 " + %" PRIu64 " + %" PRIu64, num1, num2, num3);
+            if(j < quantity - 1){
+              printf(", ");
+            }
+          }
+          printf("\n");
+        }
+      } else {
+        printf("\n");
+      }
+    }
+  }
+  return 0;
 }
