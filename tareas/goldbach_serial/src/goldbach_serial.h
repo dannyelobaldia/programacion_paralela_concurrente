@@ -19,7 +19,7 @@
  * @brief Read the numbers from stdinput.
  * @param all_numbers Reference to array to save the read numbers.
  * @param num_total_out Integer outside of function to save number total.
- * @return Total of numbers.
+ * @return EXIT_SUCCESS or EXIT_FAILURE.
 */
 int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out);
 
@@ -27,7 +27,7 @@ int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out);
  * @brief Calculate the sums of a number.
  * @param num Reference to number_t number.
  * @param sum_total_out Integer outside of function to save sum total.
- * @return Quantity of sums for the number.
+ * @return EXIT_SUCCESS or EXIT_FAILURE.
 */
 int64_t calculate_sums(number_t* num, int64_t *sum_total_out);
 

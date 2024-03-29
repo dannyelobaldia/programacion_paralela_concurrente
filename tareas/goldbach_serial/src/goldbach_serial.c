@@ -54,11 +54,16 @@ int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out) {
     return EXIT_FAILURE;
   }
   // read all the numbers
-  while ((scanf("%" SCNi64, &num)) != EOF) {
+  int error = 0;
+  while ((error = scanf("%" SCNi64, &num)) != EOF) {
      // if num is not appropiate type
     if (errno != 0) {
       fprintf(stderr, "Scan failed: %s\n", strerror(errno));
       errno = 0;
+      return EXIT_FAILURE;
+    }
+    if (error != 1) {
+      fprintf(stderr, "Scan failed: invalid character\n");
       return EXIT_FAILURE;
     }
 
