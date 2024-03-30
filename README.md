@@ -1,18 +1,27 @@
 # concurrente24a-dannyel-obaldia
 
+Repositorio personal para el curso de Paralela y Concurrente.
+
 ## Tabla de contenidos
 
-* [Ejemplos](#ejemplos)
-* [Ejecicios](#ejercicios)
-* [Tareas](#tareas)
-* [Glosario](#glosario)
-* [Creditos](#creditos)
+1. [Ejemplos](#ejemplos)
+2. [Ejecicios](#ejercicios)
+3. [Tareas](#tareas)
+4. [Glosario](#glosario)
+5. [Creditos](#creditos)
 
 ## Ejemplos
 
 1. [Hello](./ejemplos/pthreads/hello/)
+2. [Hello_w](./ejemplos/pthreads/hello_w/)
+3. [Hello_iw_pri](./ejemplos/pthreads/hello_iw_pri/)
+4. [Hello_iw_shr](./ejemplos/pthreads/hello_iw_shr/)
 
 ## Ejercicios
+
+1. [Grandma_lottery](./ejercicios/grandma_lottery/)
+2. [Team_shot_put](./ejercicios/team_shot_put/)
+3. [Std_thread_cpp](./ejercicios/std_thread_cpp/)
 
 ## Tareas
 
