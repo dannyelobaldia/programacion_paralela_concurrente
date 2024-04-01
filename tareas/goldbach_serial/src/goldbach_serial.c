@@ -55,7 +55,7 @@ int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out) {
   }
   // read all the numbers
   int error = 0;
-  while ((error = scanf("%" SCNi64, &num)) != EOF) {
+  while ((error = scanf("%" SCNd64, &num)) != EOF) {
      // if num is not appropiate type
     if (errno != 0) {
       fprintf(stderr, "Scan failed: %s\n", strerror(errno));
@@ -98,6 +98,9 @@ int64_t calculate_sums(number_t* num, int64_t *sum_total_out) {
   // treat number as a possitive number
   if (number < 1) {
     number = number * -1;
+  }
+  if (number > 0 && number < 6) {
+    return EXIT_SUCCESS;
   }
 
   int64_t* prime_numbers = NULL;  // declare prime numbers array
