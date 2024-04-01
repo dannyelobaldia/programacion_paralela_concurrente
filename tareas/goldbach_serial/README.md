@@ -13,10 +13,7 @@
     2. [array.h](./src/array.h)
     3. [goldbach_serial.c](./src/goldbach_serial.c)
     4. [goldbach_secial.h](./src/goldbach_serial.h)
-3. [Tests](./test/)
-    1. [test-small](./test/test-small/)
-    2. [test-medium](./test/test-medium/)
-    3. [test-personal](./test/test-personal/)
+3. [Tests](./tests/)
 
 ## Indice del README
 
@@ -70,7 +67,7 @@ A continuacion hay un ejemplo de como se ve la entrada y salida de una ejecucion
     21: 5 sums
     -21: 5 sums: 2 + 2 + 17, 3 + 5 + 13, 3 + 7 + 11, 5 + 5 + 11, 7 + 7 + 7
 
-El archivo [input033.txt](./test/test-personal/input033.txt) contiene lo siguiente:
+El archivo [input033.txt](./tests/input033.txt) contiene lo siguiente:
 
     -1234
     1
@@ -103,9 +100,9 @@ Para ejecutar compilar el programa, ejecute los siguientes comandos en la consol
     mkdir -p bin/
     gcc -Wall -Wextra -g -Isrc build/array.o build/goldbach_serial.o -o bin goldbach_serial 
 
-Por las caracteristicas del programa, la forma de ejecutar el programa es pasando un archivo por entrada. La forma de hacerlo se muestra con el siguient ejemplo:
+Por las caracteristicas del programa, la forma de ejecutar el programa es pasando un archivo por entrada. La forma de hacerlo se muestra con el siguiente ejemplo:
 
-    $ ./bin/goldbach_serial < ./test/test-small/input001.txt
+    $ ./bin/goldbach_serial < ./tests/input001.txt
     Total: 11 numbers 19 sums
     2: NA
     6: 1 sums
@@ -119,7 +116,15 @@ Por las caracteristicas del programa, la forma de ejecutar el programa es pasand
     -14: 2 sums: 3 + 11, 7 + 7
     -21: 5 sums: 2 + 2 + 17, 3 + 5 + 13, 3 + 7 + 11, 5 + 5 + 11, 7 + 7 + 7
 
-En la carpeta [test](./test/) tiene varias carpetas con ejemplos de entradas que puede utilizar para probar el programa. De la misma forma, puede crear su propio input###.txt con la entrada que desee y correr el programa.
+Con el comando Make tambien es posible pasar archivos como argumento:
+
+    $ make run <./tests/input001.txt
+    ...
+
+Para correr los casos de prueba y comparar los resultados, generando una salida dada por el programa icdiff, puede correr el siguiente comando:
+
+    $ make test
+    ...
 
 ### Documentacion
 
@@ -128,6 +133,7 @@ La documentacion del programa se puede ver dentro del propio codigo, pero tambie
 Para generar la pagina web local, ejecute el siguiente comando en la consola, abierta en la [raiz del programa](./):
 
     $ doxygen Doxyfile
+    ...
 
 Al ejectuar este comando se creata una carpeta doc en la raiz del programa, donde puede elegir las visualizacion en latex y html. La recomendacion es que busque y abra en un navegador el documento *index.html* y desde alli podra buscar el resto de la documentacion en la pagina.
 
