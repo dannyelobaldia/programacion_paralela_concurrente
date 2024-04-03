@@ -5,9 +5,8 @@
 ## Indice de archivos
 
 1. [Diseño](./design/README.md)
-    1. [Diagrama de flujo](./design/flow_diagram.png)
-    2. [Diagrama de memoria](./design/memory_diagram.png)
-    3. [Pseudocodigo](./design/glodbach_serial.pseudo)
+    1. [Diagrama de memoria](./design/memory_diagram.drawio.png)
+    2. [Pseudocodigo](./design/glodbach_serial.pseudo)
 2. [Codigo fuente](./src/)
     1. [array.c](./src/array.c)
     2. [array.h](./src/array.h)
@@ -142,4 +141,4 @@ Al ejectuar este comando se creata una carpeta doc en la raiz del programa, dond
 >Estudiante: Dannyel Amir Obaldia Cordero \
 >Carne estudiantil: C05588 \
 >Correo: <dannyel.obaldia@ucr.ac.cr> \
->Marzo, 2024
+>Abril, 2024

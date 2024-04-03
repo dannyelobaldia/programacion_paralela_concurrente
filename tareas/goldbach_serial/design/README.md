@@ -4,24 +4,16 @@
 
 ### Diagrama de distribucion de memoria
 
-![Diagrama de distribucion de memoria](./memory_diagram.png)
+![Diagrama de memoria](./memory_diagram.drawio.png)
 
-* Cuando hay una entrada invalida (caracter) se detecta en una subrutina de lectura y se lanza un mensaje de error antes de terminar la ejecucion.
-* Para cada entrada de numeros validos se crea una estructura **number_t** que contiene el numero, la capacidad inicial del arreglo que contrendra las sumas de Goldbach posibles, el total de sumas de Goldbach y un arreglo con estructuras **sum_t** que contiene las sumas de Goldbach del numero correspondiente.
-* Cada una de las estructuras **number_t** creadas se guarda en un array **number_t***, que contiene todos los numeros leidos.
-* Dentro de cada arreglo de sumas **sum_t***, que pertenecen a cada numero correspondiente, se encuentran todas las sumas de Goldbach que se van encontrando.
-* Cada elemento de una suma singular se guarda en una estructura **sum_t** que contiene tres numeros enteros. Como identificador, si un numero es par, el tercer numero de cada una de sus sumas es un 0 porque no se utiliza.
+El diagrama anterior muestra la forma en la que esta distribuida la memoria del programa y el como estan constituidas las partes principales del programa.
 
-### Diagrama de flujo
-
-![Diagrama de flujo](./flow_diagram.png)
-
-* De nuevo, para cada elemento que no sea un numero entero, el programa lanza un error y termina la ejecucion.
-* Para cualquier numero que se ingrese al programa, se sigue la estructua en el diagrama.
-  * read_numbers: Subrutina encargada de leer los numeros, crear una estructura **number_t** para ese numero y guardarla en el array de todos los numeros.
-  * calculate_sums: Subrutina que calcula las sumas para un numero dado. Guarda todas las sumas encontradas dentro de la estructura **sum_t** dentro del **number_t** de cada numero.
-    * calculate_primes: Subrutina privada que llama calculate_sums para contar todos los numeros primos desde 2 hasta el numero en cuestion.
-  * print_all: Subrutina encarga de la impresion de los numeros. Se encarga de gestionar el tipo de impresion de acuerdo a los parametros implicitos: numero positivo o negativo y si es par o impar. La salida de cada numero tiene una de las tres formas mostradas segun lo mostrado.
+* *goldbach_serial*: Es el programa principal, que se encarga de mantener los recursos y ejecutar las funciones que lleva a cabo el programa. Posee el array de numeros principal y las funciones para leer, calcular las sumas, calcular los primos para cada suma e imprimir en consola.
+* *goldbach_array*: Es el programa encargado de gestionar el arreglo de numeros **number_t**. Contiene las funciones para inicializar, agregar y destruir el arreglo, ademas de la funcion privada para incrementar capacidad del arreglo.
+  * **array_t**: Estructura que almacena el arreglo. Contiene la cantidad de elementos, la capacidad y el arreglo de numeros.
+* *array*: Es el programa encargado de gestionar cada arreglo de sumas.
+  * **number_t**: Estructura que almacena un numero y sus sumas respectivas en un arreglo. Contiene el numero, la capacidad y total de sumas en el arreglo de sumas, y el propio arreglo.
+  * **sum_t**: Estructura que se compone de tres numeros enteros que representan los digitos de una suma.
 
 ## Pseudocodigo
 
