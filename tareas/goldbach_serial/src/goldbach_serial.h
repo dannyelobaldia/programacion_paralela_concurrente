@@ -12,16 +12,17 @@
 
 // FILE HEADERS
 #include "array.h"
+#include "goldbach_array.h"
 
 // DEFINITIONS
 
 /**
  * @brief Read the numbers from stdinput.
- * @param all_numbers Reference to array to save the read numbers.
+ * @param array Reference to array to save the read numbers.
  * @param num_total_out Integer outside of function to save number total.
  * @return EXIT_SUCCESS or EXIT_FAILURE.
 */
-int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out);
+int64_t read_numbers(array_t* array, int64_t *num_total_out);
 
 /**
  * @brief Calculate the sums of a number.

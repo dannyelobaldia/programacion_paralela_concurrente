@@ -15,10 +15,12 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
 
 int main() {
   errno = 0;  // usage of variable errno from 0
-  number_t* all_numbers = NULL;  // main array declaration
+  array_t gold_arr;  // array containing all numbers
+  init_array_g(&gold_arr);  // initialize array
+
   int64_t error;
   int64_t num_total = 0;
-  error = read_numbers(&all_numbers, &num_total);  // read numbers, return total
+  error = read_numbers(&gold_arr, &num_total);  // read numbers, return total
 
   if (error != EXIT_SUCCESS) {
     return EXIT_FAILURE;
@@ -27,32 +29,20 @@ int main() {
   int64_t sum_total = 0;
   for (int i = 0; i < num_total; i++) {
     // calculate each sums and return total of sums
-    error = calculate_sums(&all_numbers[i], &sum_total);
+    error = calculate_sums(&gold_arr.numbers[i], &sum_total);
     if (error != EXIT_SUCCESS) {
       return EXIT_FAILURE;
     }
   }
 
-  print_all(num_total, sum_total, all_numbers);  // print numbers in format
-
-  // deallocate dynamic memory
-  for (int i = 0; i < num_total; i++) {
-    destroy_array(&all_numbers[i]);
-  }
-  free(all_numbers);
+  print_all(num_total, sum_total, gold_arr.numbers);  // print numbers in format
+  destroy_array_g(&gold_arr);  // destroy the array of numbers (free)
 
   return EXIT_SUCCESS;
 }  // end main()
 
-int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out) {
-  int64_t num = 0, num_total = 0, capacity = 10;  // for dynamic memory alloc
-
-  *all_numbers = (number_t*) calloc (10, sizeof(number_t));  // initialize
-  if (*all_numbers == NULL) {
-    fprintf(stderr, "Memory allocation failed: %s\n", strerror(errno));
-    errno = 0;
-    return EXIT_FAILURE;
-  }
+int64_t read_numbers(array_t* array, int64_t *num_total_out) {
+  int64_t num = 0, num_total = 0;  // for dynamic memory alloc
   // read all the numbers
   int error = 0;
   while ((error = scanf("%" SCNd64, &num)) != EOF) {
@@ -62,6 +52,7 @@ int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out) {
       errno = 0;
       return EXIT_FAILURE;
     }
+    // if there is an invalid character
     if (error != 1) {
       fprintf(stderr, "Scan failed: invalid character\n");
       return EXIT_FAILURE;
@@ -70,21 +61,7 @@ int64_t read_numbers(number_t** all_numbers, int64_t *num_total_out) {
     number_t number;  // number struct
     init_array(&number);  // array.h function
     number.number = num;  // asign the number to the struct name
-    (*all_numbers)[num_total] = number;  // save number in the main array
-
-    // realloc
-    if (num_total == capacity - 1) {
-      int new_capacity = capacity * 10;
-      number_t* new_array = realloc(*all_numbers
-        , new_capacity * sizeof(number_t));
-
-      if (new_array == NULL) {
-        fprintf(stderr, "Memory reallocation failed: %s\n", strerror(errno));
-        return EXIT_FAILURE;
-      }
-      capacity = new_capacity;
-      *all_numbers = new_array;
-    }
+    add_g(array, &number);
     num_total++;
   }  // end while
   *num_total_out = num_total;
@@ -196,9 +173,9 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
 
 void* print_all(int64_t num_total, int64_t sum_total, number_t* all_numbers) {
   if (all_numbers == NULL) {
-        fprintf(stderr, "Input array is NULL.\n");
-        return NULL;
-    }
+    fprintf(stderr, "Input array is NULL.\n");
+    return NULL;
+  }
   // print header
   printf("Total: %" PRIu64 " numbers %" PRIu64 " sums\n", num_total, sum_total);
   // for all the numbers already read and processed
