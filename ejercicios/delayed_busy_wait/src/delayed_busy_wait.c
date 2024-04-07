@@ -1,4 +1,5 @@
 // Copyright 2021 Jeisson Hidalgo <jeisson.hidalgo@ucr.ac.cr> CC-BY 4.0
+// Edited by Dannyel Obaldia & Erick Sibaja 2024
 
 #include <assert.h>
 #include <inttypes.h>
@@ -25,7 +26,7 @@ typedef struct private_data {
 } private_data_t;
 
 /**
- * @brief ...
+ * @brief Greet function to print a greet message
  */
 void* greet(void* data);
 int create_threads(shared_data_t* shared_data);
@@ -66,7 +67,6 @@ int main(int argc, char* argv[]) {
       shared_data->delay = delay;
       shared_data->negative = 0;
     }
-    
 
     struct timespec start_time, finish_time;
     // error can be ignored as it just runs on Ubuntu
@@ -139,16 +139,16 @@ void* greet(void* data) {
   shared_data_t* shared_data = private_data->shared_data;
 
   if (shared_data->negative == 1) {
-    int seed = time(NULL);
+    unsigned int seed = time(NULL);
     while (shared_data->next_thread < private_data->thread_number) {
 	    const unsigned my_delay = rand_r(&seed) % shared_data->delay;
       usleep(my_delay);
-      //printf("PSEUDO");
+      // printf("PSEUDO");
     }
   } else {
     while (shared_data->next_thread < private_data->thread_number) {
       usleep(shared_data->delay);
-      //printf("DELAY");
+      // printf("DELAY");
     }
   }
 

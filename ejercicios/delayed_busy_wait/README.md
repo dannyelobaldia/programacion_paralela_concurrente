@@ -49,9 +49,9 @@ Agregue la gráfica al readme.md del ejercicio y una discusión de a lo sumo dos
 
 ## Resultados
 
-El mejor resultado fue en promedio el tiempo de espera de 75µs, generalmente entre mayor tiempo de espera mejor redimiento posee el programa, nuestros resultados no son concluyentes, ya que nuestras mediciones a 100µs tuvieron un dato sobresaliente el cual altero el promedio. Se puede decir que con una mas grande serie de pruebas el de 100µs va a ser ligeramente mas rapido muy probablemente. ESto es debido a que el sleep se ejeccuta dentro del while por x tiempo y este while no esta constantemente checkeando su continuidad.
+El mejor resultado fue, en promedio, el tiempo de espera de 75µs. Generalmente, entre mayor tiempo de espera, mejor redimiento posee el programa. Nuestros resultados no son concluyentes, ya que nuestras mediciones a 100µs tuvieron un dato posiblemente excepcional el cual altero el promedio. Se puede esperar que con una serie de pruebas mas grande el promedio de tiempo a 100µs disminuya. Este efecto se da gracias a que el while que verifica la finalizacion del proceso deja de repetirse tantas veces, menos entre mas microsegundos espere.
 
-Este metodo no puede ser el mas apropiado ya que igual que la espera activa este requiere tiempo dentro del procesador, lo cual retrasa la ejecucion de otros hilos, debe de existir una manera de "patear" al hilo en caso de no ser el apopiado sin tener que estar dentro del procesador, reduciendo el tiempo que los otros hilos tienen que estar en espera.
+Este metodo de solucionar las paradas activas no puede ser el mas apropiado ya que, igual que la espera activa, este requiere tiempo dentro del procesador, lo cual retrasa la ejecucion de otros hilos. Debe de existir una manera de "patear" al hilo en caso de no ser el apropiado sin tener que estar dentro del procesador, reduciendo el tiempo que los otros hilos tienen que estar en espera.
 
 ### Individuales
 
