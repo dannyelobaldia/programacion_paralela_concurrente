@@ -93,6 +93,12 @@ Repositorio personal para el curso de Paralela y Concurrente.
 
 * Semaforo
 
+    >Es una estructura que permite, despues de su creacion, unicamente incrementarlo
+    >o decrementarlo, *signal* y *wait* respectivamente. El valor del semaforo,
+    >si es positivo, indica la cantidad de hilos que se pueden decrementar sin
+    >bloquear el semaforo, si es negativo indica cuantos hilos estan a la espera
+    >del semaforo, y si esta en cero es que no hay ningun hilo esperando por el semaforo.
+
 * Barrera
 
 * Variable de condicion
