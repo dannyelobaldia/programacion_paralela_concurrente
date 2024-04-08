@@ -1,0 +1,18 @@
+procedure main(argc, argv[])
+  shared position := 0 // la posicion que se va a ir incrementando
+  shared can_access_position := create_mutex() // permite el paso a un hilo
+  shared thread_count := integer(argv[1]) // numero de threads a crear
+  for thread_number := 0 to thread_count do
+    create_thread(greet, thread_number) // thread team
+  end for
+  print "Hello from main thread"
+end procedure
+
+procedure race(thread_number)
+  lock(can_access_position) // retenga el acceso a solo el hilo actual
+  position := position + 1 // incremente position antes de utilizarla
+  declare my_position := position
+  print "Thread ", thread_number, "/", thread_count ": I arrived at position ",
+    my_position
+  unlock(can_access_position) // libere el acceso
+end procedure

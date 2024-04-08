@@ -75,6 +75,7 @@ Repositorio personal para el curso de Paralela y Concurrente.
 * Condicion de carrera
 
     >Cuando dos hilos intentan acceder un mismo lugar en la memoria y "chocan".
+    >Formalmente: Modificacion concurrente de memoria compartida.
 
 * Control de concurrencia
 
@@ -85,6 +86,10 @@ Repositorio personal para el curso de Paralela y Concurrente.
 * Seguridad condicional
 
 * Exclusion mutua
+
+    >Solo un hilo ejecutara un codigo dado a la vez, lo que se muestra como una
+    >especie de cuello de botella en la que "pasa" un hilo a la vez. Esto no
+    >asegura orden en la ejecucion, solo "exclusividad".
 
 * Semaforo
 
