@@ -1,0 +1,53 @@
+procedure main(argc, argv[]):
+  if argc = 7 then  // vienen 6 args + el primero de C
+    shared buffer_capacity := integer(argv[1])
+    shared buffer as array of buffer_capacity of float
+    shared rounds := integer(argv[2])
+    shared producer_min_delay := integer(argv[3])
+    shared producer_max_delay := integer(argv[4])
+    shared consumer_min_delay := integer(argv[5])
+    shared consumer_max_delay := integer(argv[6])
+
+    // semaforos, para produce es el tamano del buffer
+    shared can_produce := create_semaphore(buffer_capacity)
+    // el buffer esta vacio por lo que empieza en cero 
+    shared can_consume := create_semaphore(0)
+
+    // los hilos de producir y consumir
+    create_threads(1, produce)
+    create_threads(1, consume)
+  end if
+end procedure
+
+procedure produce:
+  declare count := 0  // numero que se guarda en el buffer
+  for round := 1 to rounds do
+    for index := 0 to buffer_capacity do
+      // verifique si hay espacio en el buffer
+      wait(can_produce)
+      // sleep
+      delay(random_between(producer_min_delay, producer_max_delay))
+      buffer[index] := ++count
+      print("Produced ", buffer[index])
+      signal(can_consume)  // se creo un espacio, puede consumir
+    end for
+  end for
+end procedure
+
+procedure consume:
+  for round := 1 to rounds do
+    for index := 0 to buffer_capacity do
+      // verifique si hay espacio en el buffer 
+      wait(can_consume)
+      // extraer. aqui sin semaforo haria condicion de carrera
+      value := buffer[index]
+      delay(random_between(consumer_min_delay, consumer_max_delay))
+      print("Consumed ", value)
+      signal(can_produce) // se consumio un espacio, puede producir
+    end for
+  end for
+end procedure
+
+function random_between(min, max):
+  return min + rand() % (max - min)
+end function
