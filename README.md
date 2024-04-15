@@ -85,6 +85,9 @@ Repositorio personal para el curso de Paralela y Concurrente.
 
 * Seguridad condicional
 
+    >Evitar el control de la concurrencia utilizando memoria. El acceso a los
+    >datos compartidos se protege de condiciones de carrera.
+
 * Exclusion mutua
 
     >Solo un hilo ejecutara un codigo dado a la vez, lo que se muestra como una
