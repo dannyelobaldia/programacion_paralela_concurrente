@@ -16,12 +16,23 @@ Repositorio personal para el curso de Paralela y Concurrente.
 2. [Hello_w](./ejemplos/pthreads/hello_w/)
 3. [Hello_iw_pri](./ejemplos/pthreads/hello_iw_pri/)
 4. [Hello_iw_shr](./ejemplos/pthreads/hello_iw_shr/)
+5. [Hello_order_busywait](./ejemplos/pthreads/hello_order_busywait/)
+6. [Race_position](./ejemplos/pthreads/race_position/)
+7. [Hello_order_semaphor](./ejemplos/pthreads/hello_order_semaphor/)
+8. [Hello_order_cond_safe](./ejemplos/pthreads/hello_order_cond_safe/)
+9. [Prod_cons_bound](./ejemplos/pthreads/prod_cons_bound/)
+10. [Prod_cons_unbound](./ejemplos/pthreads/prod_cons_unbound/)
 
 ## Ejercicios
 
 1. [Grandma_lottery](./ejercicios/grandma_lottery/)
 2. [Team_shot_put](./ejercicios/team_shot_put/)
 3. [Std_thread_cpp](./ejercicios/std_thread_cpp/)
+4. [Delayed_busy_wait](./ejercicios/delayed_busy_wait/)
+5. [Birthday_pinata](./ejercicios/birthday_pinata/)
+6. [Hello_order_semaphor2](./ejercicios/hello_order_semaphor2/)
+7. [Prod_cons_bound_mod](./ejercicios/prod_cons_bound_mod/)
+8. [Prod_cons_unbound_trace](./ejercicios/prod_cons_unbound_trace/)
 
 ## Tareas
 
