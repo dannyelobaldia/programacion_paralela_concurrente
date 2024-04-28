@@ -1,0 +1,8 @@
+include ../../common/Makefile
+
+DEFS=-DSIMULATION
+ARGS=1000 3 0 0 0 50
+
+#DEFS=-DWEBSERVER
+#ARGS=8080
+
