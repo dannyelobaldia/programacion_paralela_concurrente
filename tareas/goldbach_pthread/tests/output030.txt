@@ -1,0 +1,7 @@
+1: NA
+2: NA
+7: 1 sums
+8: 1 sums
+9: 2 sums
+-9: 2 sums: 2 + 2 + 5, 3 + 3 + 3
+1: NA
