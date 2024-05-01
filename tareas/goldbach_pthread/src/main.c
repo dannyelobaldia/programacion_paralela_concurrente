@@ -1,33 +1,57 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
-#include <errno.h>  
+/**
+ * @file main.c
+ * @brief Main function for goldbach_pthreads
+*/
+
+#include <errno.h>
 
 #include "goldbach_serial.h"
 
-int main() {
-  errno = 0;  // usage of variable errno from 0
-  array_t gold_arr;  // array containing all numbers
-  init_array_g(&gold_arr);  // initialize array
+int main(int argc, char* argv[]) {
+  errno = 0;  // initialize errno to 0
 
-  int64_t error;
-  int64_t num_total = 0;
-  error = read_numbers(&gold_arr, &num_total);  // read numbers, return total
-
-  if (error != EXIT_SUCCESS) {
-    return EXIT_FAILURE;
-  }
-
-  int64_t sum_total = 0;
-  for (int i = 0; i < num_total; i++) {
-    // calculate each sums and return total of sums
-    error = calculate_sums(&gold_arr.numbers[i], &sum_total);
-    if (error != EXIT_SUCCESS) {
-      return EXIT_FAILURE;
+  // if argument, pass argument, else use system processors
+  int64_t thread_count = sysconf(_SC_NPROCESSORS_ONLN);
+  if (argc == 2) {
+    if (sscanf(argv[1], "%" SCNu64, &thread_count) == 1) {
+    } else {
+      fprintf(stderr, "Error: invalid thread count\n");
+      return 11;
     }
   }
 
-  print_all(num_total, sum_total, gold_arr.numbers);  // print numbers in format
-  destroy_array_g(&gold_arr);  // destroy the array of numbers (free)
-
+  int64_t error;
+  shared_data_t* shared_data = (shared_data_t*)calloc(1, sizeof(shared_data_t));
+  if(shared_data){
+    // array of numbers
+    init_array_g(&shared_data->gold_arr);
+    shared_data->num_total = 0;
+    shared_data->thread_count = thread_count;
+    // read numbers for gold_arr
+    error = read_numbers(shared_data);
+    if(error == EXIT_SUCCESS) {
+      shared_data->sum_total = 0;
+      error = pthread_mutex_init(&shared_data->can_access_sum_total, NULL);
+      if(error == EXIT_SUCCESS) {
+        // calculate and print
+        create_threads(shared_data);
+        print_all(shared_data);
+      } else {
+        fprintf(stderr, "Error: Failed to initialize mutex\n");
+        return EXIT_FAILURE;
+      }
+    } else {
+      return error;
+    }
+  } else {
+    fprintf(stderr, "Error: %s\n", strerror(errno));
+    return EXIT_FAILURE;
+  }
+  // deallocate memory and destroy objects
+  pthread_mutex_destroy(&shared_data->can_access_sum_total);
+  destroy_array_g(&shared_data->gold_arr);
+  free(shared_data);
   return EXIT_SUCCESS;
 }  // end main()

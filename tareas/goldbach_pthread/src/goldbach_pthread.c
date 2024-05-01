@@ -1,9 +1,15 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
-// HEADERS
-#include "goldbach_serial.h"
+/**
+ * @file goldbach_pthread.c
+ * @brief File for implementations of goldbach_pthread
+*/
 
-// DEFINITIONS
+// HEADERS
+#include "goldbach_pthread.h"
+
+// PRIVATE DEFINITIONS
+
 /**
  * @brief Private function that calculates the prime numbers below number.
  * @param number Integer copy of the number being analized.
@@ -13,7 +19,9 @@
 int64_t calculate_primes(int64_t number, int64_t** prime_numbers
   , int64_t* prime_count_out);
 
-int64_t read_numbers(array_t* array, int64_t *num_total_out) {
+// IMPLEMENTATIONS
+
+int64_t read_numbers(shared_data_t* shared_data) {
   int64_t num = 0, num_total = 0;  // for dynamic memory alloc
   // read all the numbers
   int error = 0;
@@ -33,32 +41,87 @@ int64_t read_numbers(array_t* array, int64_t *num_total_out) {
     number_t number;  // number struct
     init_array(&number);  // array.h function
     number.number = num;  // asign the number to the struct name
-    add_g(array, &number);
+    add_g(&shared_data->gold_arr, &number); // asked for & not sure
     num_total++;
   }  // end while
-  *num_total_out = num_total;
+  shared_data->num_total = num_total;
   return EXIT_SUCCESS;
 }  // end read_numbers()
 
-int64_t calculate_sums(number_t* num, int64_t *sum_total_out) {
+int64_t create_threads(shared_data_t* shared_data) {
+  int64_t error = EXIT_SUCCESS;
+  // allocate memory for threads
+  pthread_t* threads = (pthread_t*)
+    malloc(shared_data->thread_count * sizeof(pthread_t));
+  // allocate memory for private data
+  private_data_t* private_data_arr = (private_data_t*)
+    malloc(shared_data->thread_count * sizeof(private_data_t));
+  if (threads && private_data_arr) {
+    // create threads as much as thread_count
+    for(int64_t index = 0; index < shared_data->thread_count
+      ; ++index) {
+      // calculate start index
+      private_data_arr[index].start_i = start(index, shared_data->num_total
+        , shared_data->thread_count);
+      // calculate finish index
+      private_data_arr[index].finish_i = finish(index, shared_data->num_total
+        , shared_data->thread_count);
+      // reference shared data
+      private_data_arr[index].shared_data = shared_data;
+      // create thread
+      if (pthread_create(&threads[index], NULL, call_calculate_sums
+        , &private_data_arr[index]) == EXIT_SUCCESS) {
+      } else {
+        fprintf(stderr, "Error: could not create thread %" PRIu64 "\n"
+          , index);
+        break;
+      } 
+    } // end for
+    // wait for threads to join
+    for(int64_t index = 0; index < shared_data->thread_count; index++) {
+      pthread_join(threads[index], NULL);
+    } // end for
+    // deallocate memory
+    free(private_data_arr);
+    free(threads);
+  } else {
+    fprintf(stderr, "Error: could not allocate threads\n");
+    error = EXIT_FAILURE;
+  }
+  return error;
+} // end create_threads()
+
+void* call_calculate_sums(void* data) {
+  // re obtain private and shared data
+  private_data_t* private_data = (private_data_t*) data;
+  shared_data_t* shared_data = private_data->shared_data;
+
+  // call calculate_sums between given indexes for numbers
+  for(int64_t i = private_data->start_i; i < private_data->finish_i; i++) {
+    calculate_sums(&shared_data->gold_arr.numbers[i]);
+    // use mutex to protect data race over sum_total
+    pthread_mutex_lock(&shared_data->can_access_sum_total);
+    shared_data->sum_total += shared_data->gold_arr.numbers[i].sum_total;
+    pthread_mutex_unlock(&shared_data->can_access_sum_total);
+  } // end for
+  return NULL;
+} // end call_calculate_sums()
+
+void* calculate_sums(number_t* num) {
   // only need a copy of the number to work here
-  int64_t number = 0;
-  number = num->number;
+  int64_t number = num->number;
   // treat number as a possitive number
   if (number < 1) {
     number = number * -1;
   }
   if (number > 0 && number < 6) {
-    return EXIT_SUCCESS;
+    return NULL;
   }
 
   int64_t* prime_numbers = NULL;  // declare prime numbers array
   int64_t prime_count = 0;
-  int64_t error = calculate_primes(number, &prime_numbers, &prime_count);
+  calculate_primes(number, &prime_numbers, &prime_count);
 
-  if (error == EXIT_FAILURE) {
-    return EXIT_FAILURE;
-  }
   // calculate the sums that equal the number
   if (number % 2 == 0) {
     // count sums of two numbers (even)
@@ -86,8 +149,7 @@ int64_t calculate_sums(number_t* num, int64_t *sum_total_out) {
     }  // end for i
   }
   free(prime_numbers);  // free dynamic memory
-  *sum_total_out += num->sum_total;
-  return EXIT_SUCCESS;  // return total quantity of sums for number
+  return NULL;  // return total quantity of sums for number
 }  // end calculate_sums()
 
 // adapted from: https://www.geeksforgeeks.org/sieve-of-eratosthenes/
@@ -143,28 +205,33 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
   return EXIT_SUCCESS;
 }  // end calculate_primes()
 
-void* print_all(int64_t num_total, int64_t sum_total, number_t* all_numbers) {
-  if (all_numbers == NULL) {
+void* print_all(shared_data_t* shared_data) {
+  if (&shared_data->gold_arr == NULL) {
     fprintf(stderr, "Input array is NULL.\n");
     return NULL;
   }
   // print header
-  printf("Total: %" PRIu64 " numbers %" PRIu64 " sums\n", num_total, sum_total);
+  printf("Total: %" PRIu64 " numbers %" PRIu64 " sums\n", shared_data->num_total
+    , shared_data->sum_total);
   // for all the numbers already read and processed
-  for (int i = 0; i < num_total; i++) {
-    printf("%" PRIi64 ": ", all_numbers[i].number);  // print number
-    if (all_numbers[i].sum_total == 0) {  // if there are NO sums
+  for (int i = 0; i < shared_data->num_total; i++) {
+    // print number
+    printf("%" PRIi64 ": ", shared_data->gold_arr.numbers[i].number);
+    if (shared_data->gold_arr.numbers[i].sum_total == 0) {  // if there are NO sums
       printf("NA\n");
     } else {  // if there are sums
-      printf("%" PRIi64 " sums", all_numbers[i].sum_total);  // total of sums
-      if (all_numbers[i].number < 0) {  // if number negative, print accordingly
+      printf("%" PRIi64 " sums", shared_data->gold_arr.numbers[i].sum_total);  
+      // total of sums
+      if (shared_data->gold_arr.numbers[i].number < 0) {  
+        // if number negative, print accordingly
         printf(": ");
-        int64_t sum_total = all_numbers[i].sum_total;
-        if (all_numbers[i].number % 2 == 0) {  // if number is even
+        int64_t sum_total = shared_data->gold_arr.numbers[i].sum_total;
+        if (shared_data->gold_arr.numbers[i].number % 2 == 0) {  
+          // if number is even
           for (int j = 0; j < sum_total; j++) {
             // obtain the first two numbers of the sum and print them
-            int64_t num1 = all_numbers[i].sums[j].num1;
-            int64_t num2 = all_numbers[i].sums[j].num2;
+            int64_t num1 = shared_data->gold_arr.numbers[i].sums[j].num1;
+            int64_t num2 = shared_data->gold_arr.numbers[i].sums[j].num2;
             printf("%" PRIu64 " + %" PRIu64, num1, num2);
             if (j < sum_total - 1) {  // for control of the commas in print
               printf(", ");
@@ -174,9 +241,9 @@ void* print_all(int64_t num_total, int64_t sum_total, number_t* all_numbers) {
         } else {  // if number is odd
           for (int j = 0; j < sum_total; j++) {
             // obtain the three numbers of the sum and print them
-            int64_t num1 = all_numbers[i].sums[j].num1;
-            int64_t num2 = all_numbers[i].sums[j].num2;
-            int64_t num3 = all_numbers[i].sums[j].num3;
+            int64_t num1 = shared_data->gold_arr.numbers[i].sums[j].num1;
+            int64_t num2 = shared_data->gold_arr.numbers[i].sums[j].num2;
+            int64_t num3 = shared_data->gold_arr.numbers[i].sums[j].num3;
             printf("%" PRIu64 " + %" PRIu64 " + %" PRIu64, num1, num2, num3);
             if (j < sum_total - 1) {  // for control of commas in print
               printf(", ");
