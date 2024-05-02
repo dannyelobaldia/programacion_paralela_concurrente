@@ -5,9 +5,13 @@
  * @brief Main function for goldbach_pthreads
 */
 
+// HEADERS 
+
 #include <errno.h>
 
-#include "goldbach_serial.h"
+#include "goldbach_pthread.h"
+
+// MAIN 
 
 int main(int argc, char* argv[]) {
   errno = 0;  // initialize errno to 0

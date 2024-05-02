@@ -59,9 +59,7 @@ typedef struct private_data {
  * @param w Total of threads
  * @return The index where i thread starts taking numbers to calculate
 */
-int64_t start(int64_t i, int64_t D, int64_t w) {
-  return i * floor(D / w) + MIN(i, D % w);
-}
+int64_t start(int64_t i, int64_t D, int64_t w);
 
 /**
  * @brief Function to calculate finish index to calculate for a thread
@@ -71,10 +69,7 @@ int64_t start(int64_t i, int64_t D, int64_t w) {
  * @return The index where i thread finishes taking numbers to calculate
  * @note Return of finish is start with i+1, and the other parameters
 */
-int64_t finish(int64_t i, int64_t D, int64_t w) {
-  return start(i+1, D, w);
-}
-
+int64_t finish(int64_t i, int64_t D, int64_t w);
 /**
  * @brief Read the numbers from stdinput
  * @param shared_data Reference to struct of shared data

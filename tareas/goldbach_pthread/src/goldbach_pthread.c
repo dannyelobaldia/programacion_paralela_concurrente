@@ -21,6 +21,14 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
 
 // IMPLEMENTATIONS
 
+int64_t start(int64_t i, int64_t D, int64_t w) {
+  return i * floor(D / w) + MIN(i, D % w);
+}
+
+int64_t finish(int64_t i, int64_t D, int64_t w) {
+  return start(i+1, D, w);
+}
+
 int64_t read_numbers(shared_data_t* shared_data) {
   int64_t num = 0, num_total = 0;  // for dynamic memory alloc
   // read all the numbers
@@ -206,10 +214,6 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
 }  // end calculate_primes()
 
 void* print_all(shared_data_t* shared_data) {
-  if (&shared_data->gold_arr == NULL) {
-    fprintf(stderr, "Input array is NULL.\n");
-    return NULL;
-  }
   // print header
   printf("Total: %" PRIu64 " numbers %" PRIu64 " sums\n", shared_data->num_total
     , shared_data->sum_total);
