@@ -203,6 +203,8 @@ Donde *i* es el numero indice del hilo, *D* es la cantidad total de carga (numer
 
 Por ejemplo, con la version serial, el input *input020.txt* tarda en ejecutarse alrededor de 40 minutos (obtenido de una unica ejecucion por el tiempo que requiere, medido con la herramienta time que para tiempo real dio como duracion 39 minutos con 25,516 segundos). En cambio, al paralelizar el programa se obtiene un aumento de rendimiento de mas del 50% (dos ejecuciones del mismo input, medidos con la herramienta time, dieron tiempos reales de 14m32,037s y 12m33,489s). Para comprobar que la distribucion se realiza bien, se puede ver como se afectan los nucleos de la computadora con la herramienta de Ubuntu *System monitor*. En la version serial se utiliza un solo nucleo (hilo), mientras que con la version concurrente en ejecucion de todos los nucleos, se ve como todos se encuentran ejecutando codigo.
 
+Este programa recurre a la seguridad condicional (*conditionally safe*) para evitar condiciones de carrera sobre la memoria. Cada espacio de memoria sirve a su propia ejecucion (calculo de numero) y no se sobreescriben entre ellos. La unica variable que utiliza control de concurrencia para evitar condiciones de carrera con un *mutex* es la variable sum_total, que todos los calculos sobreescriben para llevar el total de sumas encontradas.
+
 ## Creditos
 
 ---
