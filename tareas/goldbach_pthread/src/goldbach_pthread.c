@@ -49,7 +49,7 @@ int64_t read_numbers(shared_data_t* shared_data) {
     number_t number;  // number struct
     init_array(&number);  // array.h function
     number.number = num;  // asign the number to the struct name
-    add_g(&shared_data->gold_arr, &number); // asked for & not sure
+    add_g(&shared_data->gold_arr, &number);  // asked for & not sure
     num_total++;
   }  // end while
   shared_data->num_total = num_total;
@@ -66,7 +66,7 @@ int64_t create_threads(shared_data_t* shared_data) {
     malloc(shared_data->thread_count * sizeof(private_data_t));
   if (threads && private_data_arr) {
     // create threads as much as thread_count
-    for(int64_t index = 0; index < shared_data->thread_count
+    for (int64_t index = 0; index < shared_data->thread_count
       ; ++index) {
       // calculate start index
       private_data_arr[index].start_i = start(index, shared_data->num_total
@@ -83,12 +83,12 @@ int64_t create_threads(shared_data_t* shared_data) {
         fprintf(stderr, "Error: could not create thread %" PRIu64 "\n"
           , index);
         break;
-      } 
-    } // end for
+      }
+    }  // end for
     // wait for threads to join
-    for(int64_t index = 0; index < shared_data->thread_count; index++) {
+    for (int64_t index = 0; index < shared_data->thread_count; index++) {
       pthread_join(threads[index], NULL);
-    } // end for
+    }  // end for
     // deallocate memory
     free(private_data_arr);
     free(threads);
@@ -97,7 +97,7 @@ int64_t create_threads(shared_data_t* shared_data) {
     error = EXIT_FAILURE;
   }
   return error;
-} // end create_threads()
+}  // end create_threads()
 
 void* call_calculate_sums(void* data) {
   // re obtain private and shared data
@@ -105,15 +105,15 @@ void* call_calculate_sums(void* data) {
   shared_data_t* shared_data = private_data->shared_data;
 
   // call calculate_sums between given indexes for numbers
-  for(int64_t i = private_data->start_i; i < private_data->finish_i; i++) {
+  for (int64_t i = private_data->start_i; i < private_data->finish_i; i++) {
     calculate_sums(&shared_data->gold_arr.numbers[i]);
     // use mutex to protect data race over sum_total
     pthread_mutex_lock(&shared_data->can_access_sum_total);
     shared_data->sum_total += shared_data->gold_arr.numbers[i].sum_total;
     pthread_mutex_unlock(&shared_data->can_access_sum_total);
-  } // end for
+  }  // end for
   return NULL;
-} // end call_calculate_sums()
+}  // end call_calculate_sums()
 
 void* calculate_sums(number_t* num) {
   // only need a copy of the number to work here
@@ -221,16 +221,16 @@ void* print_all(shared_data_t* shared_data) {
   for (int i = 0; i < shared_data->num_total; i++) {
     // print number
     printf("%" PRIi64 ": ", shared_data->gold_arr.numbers[i].number);
-    if (shared_data->gold_arr.numbers[i].sum_total == 0) {  // if there are NO sums
+    if (shared_data->gold_arr.numbers[i].sum_total == 0) {  // NO sums
       printf("NA\n");
     } else {  // if there are sums
-      printf("%" PRIi64 " sums", shared_data->gold_arr.numbers[i].sum_total);  
+      printf("%" PRIi64 " sums", shared_data->gold_arr.numbers[i].sum_total);
       // total of sums
-      if (shared_data->gold_arr.numbers[i].number < 0) {  
+      if (shared_data->gold_arr.numbers[i].number < 0) {
         // if number negative, print accordingly
         printf(": ");
         int64_t sum_total = shared_data->gold_arr.numbers[i].sum_total;
-        if (shared_data->gold_arr.numbers[i].number % 2 == 0) {  
+        if (shared_data->gold_arr.numbers[i].number % 2 == 0) {
           // if number is even
           for (int j = 0; j < sum_total; j++) {
             // obtain the first two numbers of the sum and print them

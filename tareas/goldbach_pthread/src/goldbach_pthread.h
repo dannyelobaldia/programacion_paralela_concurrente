@@ -9,7 +9,7 @@
 #define GOLDBACH_PTHREAD_H
 
 // extracted from https://stackoverflow.com/questions/3437404/min-and-max-in-c
-#define MIN(a,b) (((a)<(b))?(a):(b))
+#define MIN(a, b)(((a) < (b))?(a):(b))
 
 // HEADERS
 
@@ -34,20 +34,20 @@
  * @brief Struct for shared data in goldbach_pthread
 */
 typedef struct shared_data {
-  int64_t num_total;                    ///< total numbers
-  int64_t sum_total;                    ///< total sums for all numbers
-  pthread_mutex_t can_access_sum_total; ///< mutex for sum_total thread control
-  array_t gold_arr;                     ///< struct array of numbers
-  int64_t thread_count;                 ///< number of threads to create
+  int64_t num_total;                     ///< total numbers
+  int64_t sum_total;                     ///< total sums for all numbers
+  pthread_mutex_t can_access_sum_total;  ///< mutex for sum_total thread control
+  array_t gold_arr;                      ///< struct array of numbers
+  int64_t thread_count;                  ///< number of threads to create
 } shared_data_t;
 
 /**
  * @brief Struct for private data for threads in goldbach_pthread
 */
 typedef struct private_data {
-    shared_data_t* shared_data; ///< direction to shared data (copy same to all)
-    int64_t start_i;            ///< start index to calculate from thread
-    int64_t finish_i;           ///< finish index to calculate from thread
+    shared_data_t* shared_data;  ///< direction to shared data (same to all)
+    int64_t start_i;             ///< start index to calculate from thread
+    int64_t finish_i;            ///< finish index to calculate from thread
 } private_data_t;
 
 // FUNCTIONS
