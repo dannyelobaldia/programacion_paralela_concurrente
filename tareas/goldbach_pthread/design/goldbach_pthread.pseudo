@@ -33,7 +33,8 @@ procedure create_threads(var thread_count, var num_total) do
 end procedure
 
 procedure call_calculate_sums(struct private) do
-    for i = start_i to finish_i do 
+    for i = start_i to finish_i do
+        // num is an array element of gold_arr array (array of arrays)
         calculate_sums(struct num)
         lock(can_access_sum_total)
         shared.sum_total += num.sum_total
