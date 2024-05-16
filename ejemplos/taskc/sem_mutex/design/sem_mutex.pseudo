@@ -1,0 +1,22 @@
+procedure main:
+  shared can_access_count := create_semaphore(1)
+  // esto es un mutex hecho con un semaforo, empieza en 1
+  // no aumenta por encima de 1 nunca. Es utilizado teoricamente
+  // en varias instancias aunque, para casos de este estilo, es preferible
+  // el mutex por la pertenencia (ownership) que provee en teoria.
+  shared count := 0
+  create_thread(thread_a)
+  create_thread(thread_b)
+end procedure
+
+procedure thread_a:
+  wait(can_access_count)
+  count := count + 1
+  signal(can_access_count)
+end procedure
+
+procedure thread_b:
+  wait(can_access_count)
+  count := count + 1
+  signal(can_access_count)
+end procedure
