@@ -20,3 +20,5 @@ Las soluciones simétricas son a menudo más fáciles de generalizar. Agregue se
 Corrija la red de Petri para que una cantidad arbitraria de hilos (cinco en la red dada) hagan el incremento con exclusión mutua.
 
 ![sem_mutex_sum_given](./sem_mutex_sym_given.png)
+
+Extraido literalmente de: <http://jeisson.work/concurrente/2022b/material/>

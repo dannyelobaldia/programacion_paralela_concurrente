@@ -1,0 +1,18 @@
+procedure main:
+  shared constant skater_count = read_integer()
+  shared constant room_capacity = read_integer()
+  shared can_skate := create_semaphore(room_capacity)
+  create_threads(skater_count, skater)
+end procedure
+
+// es un semaforo que actua como puente (tipo mutex) pero con varios espacios
+// o "carriles", por lo que trabajan varios hilos a la vez pero con un limite
+// maximo de hilos a la vez. Pueden hacerse w hilos con n cantidad que pueden
+// pasar el semaforo a la vez.
+
+procedure skater:
+  // Concurrency-bounded region
+  wait(can_skate)
+  skate()
+  signal(can_skate)
+end procedure
