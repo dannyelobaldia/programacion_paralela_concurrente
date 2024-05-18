@@ -2,6 +2,8 @@
 
 #define _DEFAULT_SOURCE
 
+#define INVERSE 1
+
 #include <assert.h>
 #include <inttypes.h>
 #include <pthread.h>
@@ -120,13 +122,13 @@ int create_threads(shared_data_t* shared_data) {
     calloc(thread_count, sizeof(private_data_t));
 
   if (threads && private_data) {
+    #ifndef INVERSE
     for (size_t index = 0; index < shared_data->team_count; ++index) {
       private_data[index].thread_number = index;
       private_data[index].shared_data = shared_data;
 
       error = pthread_create(&threads[index], NULL, start_race
         , &private_data[index]);
-
       if (error) {
         fprintf(stderr, "error: could not create thread %zu\n", index);
         error = 21;
@@ -146,6 +148,47 @@ int create_threads(shared_data_t* shared_data) {
         error = 21;
       }
     }
+    #endif
+
+    #ifdef INVERSE
+
+    for (size_t index = thread_count-1; index >= shared_data->team_count;
+        --index) {
+      private_data[index].thread_number = index;
+      private_data[index].shared_data = shared_data;
+
+      error = pthread_create(&threads[index], NULL, finish_race
+        , &private_data[index]);
+
+      if (error) {
+        fprintf(stderr, "error: could not create thread %zu\n", index);
+        error = 21;
+      }
+    }
+    
+    for (size_t index = shared_data->team_count-1; index > 0; --index) {
+      private_data[index].thread_number = index;
+      private_data[index].shared_data = shared_data;
+
+      error = pthread_create(&threads[index], NULL, start_race
+        , &private_data[index]);
+      if (error) {
+        fprintf(stderr, "error: could not create thread %zu\n", index);
+        error = 21;
+      }
+    }
+    //for 0, if inside for it is >= 0 and that is always true
+    private_data[0].thread_number = 0;
+    private_data[0].shared_data = shared_data;
+    error = pthread_create(&threads[0], NULL, start_race
+      , &private_data[0]);
+    if (error) {
+      fprintf(stderr, "error: could not create thread %d\n", 0);
+      error = 21;
+    }
+
+    
+    #endif
 
     for (size_t index = 0; index < thread_count; ++index) {
       pthread_join(threads[index], NULL);
