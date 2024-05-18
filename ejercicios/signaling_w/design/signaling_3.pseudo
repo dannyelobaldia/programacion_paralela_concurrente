@@ -1,0 +1,17 @@
+// Esta solucion es, basicamente, la misma del ejemplo hello_order_semaphor
+
+procedure main:
+  declare thread_count := read_integer()
+  shared sec_ready as array of thread_count semaphores
+  
+  for thread_number := 0 to thread_count do
+    sec_ready[thread_number] := create_semaphore(not thread_number)
+    create_thread(thread_number, secondary)
+  end
+end procedure
+
+procedure secondary(thread_number):
+  wait(sec_ready[thread_number])
+  statement a
+  signal(sec_ready[(thread_number + 1) mod thread_count])
+end procedure

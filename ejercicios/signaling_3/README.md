@@ -26,16 +26,6 @@ end procedure
 
 Actualice la red de Petri para que el aviso se dé entre los tres hilos.
 
-## Compilado y uso
-
-Utilice los comandos de Make en la consola de comandos, abierta dentro de la carpeta [signaling_3](./), para ejecutar el programa.
-
-```bash
-    make clean
-    make
-    make run
-```
-
 ## Creditos
 
 >Estudiante: Dannyel Amir Obaldia Cordero \
