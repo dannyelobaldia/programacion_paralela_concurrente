@@ -1,0 +1,53 @@
+procedure main:
+  // How many threads have arrived to the barrier
+  shared count := 0
+  // Protects the increment of the count
+  shared can_access_count := create_semaphore(1)
+  // Locked (0) until all threads arrive, then it is unlocked (1)
+  shared turnstile1 := create_semaphore(0)
+  // Este semaforo se decrementa en el primer torniquete, empieza en 1 por eso.
+  shared turnstile2 := create_semaphore(1)
+  // Read thread count from standard input
+  shared constant thread_count = read_integer()
+  // Create a thread team running secondary
+  create_threads(thread_count, secondary)
+end procedure
+
+// Igual que la barrera, cuando todos los hilos ejecutan A, se libera la barrera
+// para que continuen, se controla el desorden con el wait en turnstile2 (27).
+// Los signal despues del wait (33) preparan para el siguiente ciclo while.
+// En el segundo torniquete se usa el contador inversamente, pero tiene el mismo
+// proposito. El estado con "1" que necesita el segundo torniquete se hace en la
+// linea 32.
+
+procedure secondary:
+  while true do
+    Statement A
+
+    // Adapt rendezvous solution here
+    wait(can_access_count)
+      count := count + 1
+      if count = thread_count then
+        wait(turnstile2)
+        signal(turnstile1)
+      end if
+    signal(can_access_count)
+    wait(turnstile1)
+    signal(turnstile1)
+
+    // Statement B can be only executed until all threads have run Statement A
+    Statement B
+
+    // Adapt rendezvous solution here
+    wait(can_access_count)
+      count := count - 1
+      if count = 0 then
+        wait(turnstile1)
+        signal(turnstile2)
+      end if
+    signal(can_access_count)
+    wait(turnstile2)
+    signal(turnstile2)
+
+  end while
+end procedure
