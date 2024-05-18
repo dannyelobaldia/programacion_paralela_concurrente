@@ -1,0 +1,15 @@
+procedure main:
+  shared can_access_count := create_semaphore(1)
+  shared count := 0
+  shared constant thread_count = read_integer()
+  create_threads(thread_count, secondary)
+end procedure
+
+// Se agrego un semaforo al codigo para evitar condicion de carrera.
+
+procedure secondary:
+  // Critical section
+  wait(can_access_count)
+  count := count + 1
+  signal(can_access_count)
+end procedure
