@@ -1,0 +1,41 @@
+procedure main(argc, argv[]):
+  shared chopsticks[] := create_semaphores(5, 1)
+  shared quota := create_semaphore(4)
+
+  for id := 0 to 5 do
+    create_thread(philosopher, id)
+  end for
+end procedure
+
+// Se introduce artificialmente una cuota para que no se sature de solicitudes
+// la mesa, haciendo que solo puedan comer, en este caso, 4 (n-1) filosofos.
+// Esto se hace con un semaforo que empieza con la cuota dicha.
+
+procedure philosopher(id):
+  while true do
+    think()
+    wait(quota)
+      get_left_chopstick(id)
+      get_right_chopstick(id)
+      eat()
+      put_left_chopstick(id)
+      put_right_chopstick(id)
+    signal(quota)
+  end while
+end procedure
+
+procedure get_left_chopstick(id):
+  wait(chopsticks[(id + 1) mod 5])
+end procedure
+
+procedure get_right_chopstick(id):
+  wait(chopsticks[id])
+end procedure
+
+procedure put_left_chopstick(id):
+  signal(chopsticks[(id + 1) mod 5])
+end procedure
+
+procedure put_right_chopstick(id):
+  signal(chopsticks[id])
+end procedure
