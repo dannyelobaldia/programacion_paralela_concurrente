@@ -1,12 +1,12 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
 /**
- * @file goldbach_pthread.c
- * @brief File for implementations of goldbach_pthread
+ * @file goldbach_optimized.c
+ * @brief File for implementations of goldbach_optimized
 */
 
 // HEADERS
-#include "goldbach_pthread.h"
+#include "goldbach_optimized.h"
 
 // PRIVATE DEFINITIONS
 

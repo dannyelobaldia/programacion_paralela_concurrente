@@ -1,12 +1,12 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
 /**
- * @file goldbach_pthread.h
- * @brief Header file for goldbach_pthread
+ * @file goldbach_optimized.h
+ * @brief Header file for goldbach_optimized
 */
 
-#ifndef GOLDBACH_PTHREAD_H
-#define GOLDBACH_PTHREAD_H
+#ifndef GOLDBACH_OPTIMIZED_H
+#define GOLDBACH_OPTIMIZED_H
 
 // extracted from https://stackoverflow.com/questions/3437404/min-and-max-in-c
 #define MIN(a, b)(((a) < (b))?(a):(b))
@@ -78,4 +78,4 @@ void* calculate_sums(number_t* num);
 */
 void* print_all(shared_data_t* shared_data);
 
-#endif  // GOLDBACH_PTHREAD_H
+#endif  // GOLDBACH_OPTIMIZED_H

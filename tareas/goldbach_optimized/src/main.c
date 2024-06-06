@@ -2,14 +2,14 @@
 
 /**
  * @file main.c
- * @brief Main function for goldbach_pthreads
+ * @brief Main function for goldbach_optimized
 */
 
 // HEADERS
 
 #include <errno.h>
 
-#include "goldbach_pthread.h"
+#include "goldbach_optimized.h"
 
 // MAIN
 
