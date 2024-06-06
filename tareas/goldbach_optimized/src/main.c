@@ -17,8 +17,7 @@ int main(int argc, char* argv[]) {
   errno = 0;  // initialize errno to 0
 
   // if argument, pass argument, else use system processors
-  // int64_t thread_count = sysconf(_SC_NPROCESSORS_ONLN);
-  int64_t thread_count = 1;
+  int64_t thread_count = sysconf(_SC_NPROCESSORS_ONLN);
   if (argc == 2) {
     if (sscanf(argv[1], "%" SCNu64, &thread_count) == 1) {
     } else {

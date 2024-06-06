@@ -108,11 +108,7 @@ void* call_calculate_sums(void* data) {
       gold_arr.numbers[current_position].sum_total;
     pthread_mutex_unlock(&shared_data->can_access_sum_total);
   }
-  
-  if(current_position >= shared_data->num_total) {
-    pthread_mutex_unlock(&shared_data->can_access_position);
-    return NULL;
-  }
+
   return NULL;
 }  // end call_calculate_sums()
 
