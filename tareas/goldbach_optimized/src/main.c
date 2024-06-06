@@ -39,6 +39,7 @@ int main(int argc, char* argv[]) {
     if (error == EXIT_SUCCESS) {
       shared_data->sum_total = 0;
       error = pthread_mutex_init(&shared_data->can_access_sum_total, NULL);
+      error = pthread_mutex_init(&shared_data->can_access_position, NULL);
       if (error == EXIT_SUCCESS) {
         // calculate and print
         create_threads(shared_data);
@@ -56,6 +57,7 @@ int main(int argc, char* argv[]) {
   }
   // deallocate memory and destroy objects
   pthread_mutex_destroy(&shared_data->can_access_sum_total);
+  pthread_mutex_destroy(&shared_data->can_access_position);
   destroy_array_g(&shared_data->gold_arr);
   free(shared_data);
   return EXIT_SUCCESS;

@@ -34,42 +34,17 @@
  * @brief Struct for shared data in goldbach_pthread
 */
 typedef struct shared_data {
-  int64_t num_total;                     ///< total numbers
-  int64_t sum_total;                     ///< total sums for all numbers
+  int64_t num_total;                    ///< total numbers
+  int64_t sum_total;                    ///< total sums for all numbers
   pthread_mutex_t can_access_sum_total;  ///< mutex for sum_total thread control
-  array_t gold_arr;                      ///< struct array of numbers
-  int64_t thread_count;                  ///< number of threads to create
+  array_t gold_arr;                     ///< struct array of numbers
+  int64_t thread_count;                 ///< number of threads to create
+  int64_t position;                     ///< number position of number worked on
+  pthread_mutex_t can_access_position;  ///< mutex for position thread control
 } shared_data_t;
-
-/**
- * @brief Struct for private data for threads in goldbach_pthread
-*/
-typedef struct private_data {
-    shared_data_t* shared_data;  ///< direction to shared data (same to all)
-    int64_t start_i;             ///< start index to calculate from thread
-    int64_t finish_i;            ///< finish index to calculate from thread
-} private_data_t;
 
 // FUNCTIONS
 
-/**
- * @brief Function to calculate start index to calculate for a thread
- * @param i Index, or number of the thread
- * @param D Total of elements (numbers) to analize
- * @param w Total of threads
- * @return The index where i thread starts taking numbers to calculate
-*/
-int64_t start(int64_t i, int64_t D, int64_t w);
-
-/**
- * @brief Function to calculate finish index to calculate for a thread
- * @param i Index, or number of the thread
- * @param D Total of elements (numbers) to analize
- * @param w Total of threads
- * @return The index where i thread finishes taking numbers to calculate
- * @note Return of finish is start with i+1, and the other parameters
-*/
-int64_t finish(int64_t i, int64_t D, int64_t w);
 /**
  * @brief Read the numbers from stdinput
  * @param shared_data Reference to struct of shared data

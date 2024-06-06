@@ -21,14 +21,6 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
 
 // IMPLEMENTATIONS
 
-int64_t start(int64_t i, int64_t D, int64_t w) {
-  return i * floor(D / w) + MIN(i, D % w);
-}
-
-int64_t finish(int64_t i, int64_t D, int64_t w) {
-  return start(i+1, D, w);
-}
-
 int64_t read_numbers(shared_data_t* shared_data) {
   int64_t num = 0, num_total = 0;  // for dynamic memory alloc
   // read all the numbers
@@ -62,23 +54,15 @@ int64_t create_threads(shared_data_t* shared_data) {
   pthread_t* threads = (pthread_t*)
     malloc(shared_data->thread_count * sizeof(pthread_t));
   // allocate memory for private data
-  private_data_t* private_data_arr = (private_data_t*)
-    malloc(shared_data->thread_count * sizeof(private_data_t));
-  if (threads && private_data_arr) {
+  // initialize position in 0
+  shared_data->position = 0;
+  if (threads) {
     // create threads as much as thread_count
     for (int64_t index = 0; index < shared_data->thread_count
       ; ++index) {
-      // calculate start index
-      private_data_arr[index].start_i = start(index, shared_data->num_total
-        , shared_data->thread_count);
-      // calculate finish index
-      private_data_arr[index].finish_i = finish(index, shared_data->num_total
-        , shared_data->thread_count);
-      // reference shared data
-      private_data_arr[index].shared_data = shared_data;
       // create thread
       if (pthread_create(&threads[index], NULL, call_calculate_sums
-        , &private_data_arr[index]) == EXIT_SUCCESS) {
+        , shared_data) == EXIT_SUCCESS) {
       } else {
         fprintf(stderr, "Error: could not create thread %" PRIu64 "\n"
           , index);
@@ -90,7 +74,6 @@ int64_t create_threads(shared_data_t* shared_data) {
       pthread_join(threads[index], NULL);
     }  // end for
     // deallocate memory
-    free(private_data_arr);
     free(threads);
   } else {
     fprintf(stderr, "Error: could not allocate threads\n");
@@ -101,17 +84,35 @@ int64_t create_threads(shared_data_t* shared_data) {
 
 void* call_calculate_sums(void* data) {
   // re obtain private and shared data
-  private_data_t* private_data = (private_data_t*) data;
-  shared_data_t* shared_data = private_data->shared_data;
+  shared_data_t* shared_data = (shared_data_t*) data;
 
-  // call calculate_sums between given indexes for numbers
-  for (int64_t i = private_data->start_i; i < private_data->finish_i; i++) {
-    calculate_sums(&shared_data->gold_arr.numbers[i]);
-    // use mutex to protect data race over sum_total
+  int64_t current_position;
+  while(1) {  // infinite loop, to be non dependant on position
+    // obtain position from pseudoqueue
+    pthread_mutex_lock(&shared_data->can_access_position);
+    current_position = shared_data->position;
+
+    // check if there are no more numbers in pseudoqueue
+    if(current_position >= shared_data->num_total) {
+      pthread_mutex_unlock(&shared_data->can_access_position);
+      break;
+    }
+    // +1 to the position for the next to take position
+    shared_data->position++;
+    pthread_mutex_unlock(&shared_data->can_access_position);
+
+    // calculate sums and keep track of sum total
+    calculate_sums(&shared_data->gold_arr.numbers[current_position]);
     pthread_mutex_lock(&shared_data->can_access_sum_total);
-    shared_data->sum_total += shared_data->gold_arr.numbers[i].sum_total;
+    shared_data->sum_total += shared_data->
+      gold_arr.numbers[current_position].sum_total;
     pthread_mutex_unlock(&shared_data->can_access_sum_total);
-  }  // end for
+  }
+  
+  if(current_position >= shared_data->num_total) {
+    pthread_mutex_unlock(&shared_data->can_access_position);
+    return NULL;
+  }
   return NULL;
 }  // end call_calculate_sums()
 
@@ -135,7 +136,6 @@ void* calculate_sums(number_t* num) {
     // two pointer technic, evens
     int left = 0;
     int right = prime_count - 1;
-
     while (left <= right) {
       int64_t sum_of_primes = prime_numbers[left] + prime_numbers[right];
       if (sum_of_primes == number) {
@@ -153,9 +153,9 @@ void* calculate_sums(number_t* num) {
     for (int i = 0; i < prime_count; i++) {
       int left = i;
       int right = prime_count - 1;
-
       while (left <= right) {
-        int64_t sum_of_primes = prime_numbers[i] + prime_numbers[left] + prime_numbers[right];
+        int64_t sum_of_primes = prime_numbers[i] + prime_numbers[left] + 
+          prime_numbers[right];
         if (sum_of_primes == number) {
           add(num, prime_numbers[i], prime_numbers[left], prime_numbers[right]);
           left++;
