@@ -1,8 +1,8 @@
-# Golbach Serial
+# Golbach Optimized
 
 *Implementacion de un programa que calcula las sumas de Goldbach de diferentes numeros.*
 
-## [REPORTE](./report/README.md)
+## [Reporte de Goldbach Optimized](./report/README.md)
 
 ## Indice de archivos
 
@@ -10,16 +10,17 @@
 
 1. [Diseño](./design/README.md)
     1. [Diagrama de memoria (serial)](./design/memory_diagram.drawio.png)
-    2. [Pseudocodigo](./design/goldbach_pthread.pseudo)
+    2. [Pseudocodigo](./design/goldbach_optimized.pseudo)
 2. [Codigo fuente](./src/)
     1. [array.c](./src/array.c)
     2. [array.h](./src/array.h)
     3. [goldbach_array.c](./src/goldbach_array.c)
     4. [goldbach_array.h](./src/goldbach_array.h)
-    5. [goldbach_pthread.c](./src/goldbach_pthread.c)
-    6. [goldbach_pthread.h](./src/goldbach_pthread.h)
+    5. [goldbach_optimized.c](./src/goldbach_optimized.c)
+    6. [goldbach_optimized.h](./src/goldbach_optimized.h)
     7. [main.c](./src/main.c)
 3. [Tests](./tests/)
+4. [Reporte](./report/README.md)
 
 ## Indice del README
 
@@ -71,10 +72,10 @@ rm -rf bin/ build/ doc/
 $ make
 mkdir -p build/
 gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/array.c -o build/array.o
-gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/goldbach_pthread.c -o build/goldbach_pthread.o
+gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/goldbach_optimized.c -o build/goldbach_optimized.o
 mkdir -p bin/
-gcc -Wall -Wextra -g -Isrc build/array.o build/goldbach_pthread.o -o bin/goldbach_pthread 
-$ ./bin/goldbach_pthread < ./test/test-personal/input033.txt  
+gcc -Wall -Wextra -g -Isrc build/array.o build/goldbach_optimized.o -o bin/goldbach_optimized 
+$ ./bin/goldbach_optimized < ./test/test-personal/input033.txt  
 Total: 10 numbers 44 sums
 -1234: 25 sums: 3 + 1231, 5 + 1229, 11 + 1223, 17 + 1217, 41 + 1193, 47 + 1187, 53 + 1181, 71 + 1163, 83 + 1151, 131 + 1103, 137 + 1097, 173 + 1061, 251 + 983, 257 + 977, 263 + 971, 281 + 953, 293 + 941, 347 + 887, 353 + 881, 461 + 773, 491 + 743, 557 + 677, 587 + 647, 593 + 641, 617 + 617
 1: NA
@@ -122,15 +123,15 @@ rm -rf bin/ build/ doc/
 $ make
 mkdir -p build/
 gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/array.c -o build/array.o
-gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/goldbach_pthread.c -o build/goldbach_pthread.o
+gcc -c -Wall -Wextra -g -std=c17 -Isrc -MMD src/goldbach_optimized.c -o build/goldbach_optimized.o
 mkdir -p bin/
-gcc -Wall -Wextra -g -Isrc build/array.o build/goldbach_pthread.o -o bin goldbach_pthread
+gcc -Wall -Wextra -g -Isrc build/array.o build/goldbach_optimized.o -o bin goldbach_optimized
 ```
 
 Por las caracteristicas del programa, la forma de ejecutar el programa es pasando un archivo por entrada. La forma de hacerlo se muestra con el siguiente ejemplo:
 
 ```bash
-$ ./bin/goldbach_pthread < ./tests/input001.txt
+$ ./bin/goldbach_optimized < ./tests/input001.txt
 Total: 11 numbers 19 sums
 2: NA
 6: 1 sums
@@ -148,7 +149,7 @@ Total: 11 numbers 19 sums
 Esta version del programa permite pasar por argumento la cantidad de hilos a crear para distrubuir la carga de tareas. Si el argumento no se provee, usa la cantidad de nucleos del computador para ejecutarse. La forma de pasar el argumento es la siguiente (ejemplo con 50 hilos):
 
 ```bash
-$ ./bin/goldbach_pthread 50 < ./tests/input001.txt
+$ ./bin/goldbach_optimized 50 < ./tests/input001.txt
 ...
 ```
 
@@ -185,27 +186,7 @@ Al ejectuar este comando se creata una carpeta doc en la raiz del programa, dond
 
 ---
 
-Este programa toma la anterior implementacion serial del problema de Goldbach y la modifica para que sea concurrente, utilizando hilos para mejorar la eficiencia y eficacia del programa.
-
-Para esta implementacion se realizaron cambios significativos en la funcionalidad del programa: Se utiliza una formula para determinar como repartir la carga de calculo de numeros entre la cantidad de hilos recibida o determinada y llama una funcion que cumple con el proposito de llamar la cantidad de veces requerida con los indices dados a la funcion que calcula las sumas de Goldbach.
-
-La formula esta dada por:
-
-```C
-int64_t start(int64_t i, int64_t D, int64_t w) {
-    return i * floor(D / w) + MIN(i, D % w);
-}
-
-int64_t finish(int64_t i, int64_t D, int64_t w) {
-    return start(i+1, D, w);
-}
-```
-
-Donde *i* es el numero indice del hilo, *D* es la cantidad total de carga (numeros por calcular) y *w* es la cantidad de hilos por crear.
-
-Por ejemplo, con la version serial, el input *input020.txt* tarda en ejecutarse alrededor de 40 minutos (obtenido de una unica ejecucion por el tiempo que requiere, medido con la herramienta time que para tiempo real dio como duracion 39 minutos con 25,516 segundos). En cambio, al paralelizar el programa se obtiene un aumento de rendimiento de mas del 50% (dos ejecuciones del mismo input, medidos con la herramienta time, dieron tiempos reales de 14m32,037s y 12m33,489s). Para comprobar que la distribucion se realiza bien, se puede ver como se afectan los nucleos de la computadora con la herramienta de Ubuntu *System monitor*. En la version serial se utiliza un solo nucleo (hilo), mientras que con la version concurrente en ejecucion de todos los nucleos, se ve como todos se encuentran ejecutando codigo.
-
-Este programa recurre a la seguridad condicional (*conditionally safe*) para evitar condiciones de carrera sobre la memoria. Cada espacio de memoria sirve a su propia ejecucion (calculo de numero) y no se sobreescriben entre ellos. La unica variable que utiliza control de concurrencia para evitar condiciones de carrera con un *mutex* es la variable sum_total, que todos los calculos sobreescriben para llevar el total de sumas encontradas.
+Este programa implementa varias optimizaciones a la implementacion de Goldbach para realizar un reporte sobre los resultados de mejora de velocidad y eficiencia en la ejecucion del programa. Esta version implementa cambios en la forma de calcular las sumas de goldbach, implementando un ***two pointer technique*** para ello, e implementando mapeo dinamico para la asignacion de tareas a los hilos de ejecucion.
 
 ## Creditos
 
