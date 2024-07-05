@@ -1,12 +1,12 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
 /**
- * @file goldbach_omp.c
- * @brief File for implementations of goldbach_optimized
+ * @file goldbach_mpi.c
+ * @brief File for implementations of goldbach mpi
 */
 
 // HEADERS
-#include "goldbach_omp.h"
+#include "goldbach_mpi.h"
 
 // PRIVATE DEFINITIONS
 
@@ -49,13 +49,10 @@ int64_t read_numbers(shared_data_t* shared_data) {
 }  // end read_numbers()
 
 void* mpi_calculate_sums(int thread_count) {
-  // receive the broadcasted thread count
-  //MPI_Bcast(&thread_count, 1, MPI_INT, 0, MPI_COMM_WORLD);
-  printf("this is process: ");
   int64_t chunck_size;
   int64_t* chunck;
   MPI_Status status;
-  
+
   int rank;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
 
@@ -71,19 +68,14 @@ void* mpi_calculate_sums(int thread_count) {
     tag = 0;
   }
 
-  printf("rank %d has starting point at tag %d processing %" PRIu64 "datas\n", rank, tag, chunck_size);
-
-  printf("%d processing %" PRIu64 " elements\n", rank, chunck_size);
-
   #pragma omp parallel for num_threads(thread_count) schedule(dynamic) \
     default(none) \
     shared(tag, chunck, chunck_size, ompi_mpi_comm_world, ompi_mpi_int64_t\
-    , ompi_mpi_byte, stderr) 
+    , ompi_mpi_byte, stderr)
   for (int64_t i = 0; i < chunck_size; i++) {
-    
     int64_t number = chunck[i];
 
-    if(number < 0) {
+    if (number < 0) {
       number = -number;
     }
 
@@ -96,18 +88,13 @@ void* mpi_calculate_sums(int thread_count) {
 
       calculate_primes(number, &prime_numbers, &prime_count);
 
-      //printf("reassignation by calculate_primes was successful\n");
-      //printf("primes is size %" PRIu64 " and it's first number is %" PRIu64 "\n", prime_count, prime_numbers[0]);
-      //TODO(you): control de error compatible com omp
       // create array of sums
-      int sums_quantity = 0; 
+      int sums_quantity = 0;
       int64_t resize_factor = 10;
-      //printf("trying to allocate memory for sums\n");
       sum_t* sums = (sum_t*)malloc(resize_factor * sizeof(sum_t));
       if (sums == NULL) {
         fprintf(stderr, "Failed to allocate memory for sums\n");
       }
-      //printf("allocating memory for sums was successful\n");
       if (number % 2 == 0) {
         // two pointer technique, evens
         int left = 0;
@@ -115,21 +102,15 @@ void* mpi_calculate_sums(int thread_count) {
         while (left <= right) {
           int64_t sum_of_primes = prime_numbers[left] + prime_numbers[right];
           if (sum_of_primes == number) {
-            //printf("adding onto index %d\n", sums_quantity);
             sums[sums_quantity].num1 = prime_numbers[left];
             sums[sums_quantity].num2 = prime_numbers[right];
             sums[sums_quantity].num3 = 0;
-            //printf("added onto index %d\n", sums_quantity);
             sums_quantity++;
-            if(sums_quantity == resize_factor) {
+            if (sums_quantity == resize_factor) {
               resize_factor = resize_factor * 10;
-                //printf("trying reallocation2\n");
               sum_t* new_sums = realloc(sums, resize_factor * sizeof(sum_t));
               if (new_sums != NULL) {
                 sums = new_sums;
-                //printf("reallocation successful\n");  
-              } else {
-                //printf("reallocation failed\n");
               }
             }
             left++;
@@ -149,24 +130,17 @@ void* mpi_calculate_sums(int thread_count) {
             int64_t sum_of_primes = prime_numbers[j] + prime_numbers[left]
               + prime_numbers[right];
             if (sum_of_primes == number) {
-              //printf("adding onto index %d\n", sums_quantity);
               sums[sums_quantity].num1 = prime_numbers[j];
               sums[sums_quantity].num2 = prime_numbers[left];
               sums[sums_quantity].num3 = right;
-              //printf("added onto index %d\n", sums_quantity);
               sums_quantity++;
-              if(sums_quantity == resize_factor) {
+              if (sums_quantity == resize_factor) {
                 resize_factor = resize_factor * 10;
-                //printf("trying reallocation1\n");
                 sum_t* new_sums = realloc(sums, resize_factor * sizeof(sum_t));
                 if (new_sums != NULL) {
                   sums = new_sums;
-                  //printf("reallocation successful\n");  
-                } else {
-                  //printf("reallocation failed\n");
                 }
               }
-              
               left++;
               right--;
             } else if (sum_of_primes < number) {
@@ -182,15 +156,13 @@ void* mpi_calculate_sums(int thread_count) {
       // in the array of numbers
       #pragma omp critical
       {
-        //printf("successfully calculated sums\n");
         MPI_Send(&sums_quantity, 1, MPI_INT64_T, 0, tag, MPI_COMM_WORLD);
-        MPI_Send(sums, sums_quantity * sizeof(sum_t), MPI_BYTE, 0, tag, MPI_COMM_WORLD);
+        MPI_Send(sums, sums_quantity * sizeof(sum_t), MPI_BYTE, 0
+          , tag, MPI_COMM_WORLD);
         tag++;
       }
     }
   }  // parallel for
-  printf("process rank: %d leaving\n", rank);
-  //MPI_Finalize();
   return NULL;
 }
 
@@ -198,12 +170,11 @@ void* mpi_calculate_sums(int thread_count) {
 int64_t calculate_primes(int64_t number, int64_t** prime_numbers
   , int64_t* prime_count_out) {
   // initialize. the size won't change, no need for realloc
-  //printf("Calculate primes received %" PRIu64 "\n", number);
   int64_t* prime_bool_arr = (int64_t*)malloc((number + 1) * sizeof(int64_t));
   if (prime_bool_arr == NULL) {
-    fprintf(stderr, "Memory allocation failed for prime_bool_arr: %s\n", strerror(errno));
+    fprintf(stderr, "Memory allocation failed for prime_bool_arr: %s\n"
+      , strerror(errno));
     errno = 0;
-    //return EXIT_FAILURE;
   }
   // sieve of eratosthenes
   for (int i = 0; i <= number; i++) {
@@ -221,7 +192,8 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
   int64_t prime_count = 0;
   int64_t* prime_filtered = (int64_t*) calloc (10, sizeof(int64_t));
   if (prime_filtered == NULL) {
-    fprintf(stderr, "Memory allocation failed for prime_filtered: %s\n", strerror(errno));
+    fprintf(stderr, "Memory allocation failed for prime_filtered: %s\n"
+      , strerror(errno));
     errno = 0;
   }
   int capacity = 10;
@@ -236,7 +208,8 @@ int64_t calculate_primes(int64_t number, int64_t** prime_numbers
         int64_t* new_array = realloc(prime_filtered
           , new_capacity * sizeof(int64_t));
         if (new_array == NULL) {
-          fprintf(stderr, "Memory reallocation failed for prime_filtered: %s\n", strerror(errno));
+          fprintf(stderr, "Memory reallocation failed for prime_filtered: %s\n"
+            , strerror(errno));
           errno = 0;
           return EXIT_FAILURE;
         }

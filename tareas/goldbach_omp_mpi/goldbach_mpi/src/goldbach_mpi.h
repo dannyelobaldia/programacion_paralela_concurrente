@@ -1,12 +1,12 @@
 // Copyright 2024 Dannyel Obaldia <dannyel.obaldia@ucr.ac.cr> CC-BY 4.0
 
 /**
- * @file goldbach_omp.h
- * @brief Header file for goldbach_omp
+ * @file goldbach_MPI.h
+ * @brief Header file for goldbach_MPI
 */
 
-#ifndef GOLDBACH_OMP_H
-#define GOLDBACH_OMP_H
+#ifndef GOLDBACH_MPI_H
+#define GOLDBACH_MPI_H
 
 // extracted from https://stackoverflow.com/questions/3437404/min-and-max-in-c
 #define MIN(a, b)(((a) < (b))?(a):(b))
@@ -53,8 +53,8 @@ typedef struct shared_data {
 int64_t read_numbers(shared_data_t* shared_data);
 
 /**
- * @brief OpenMP thread optimized function to calculate sums
- * @param shared_data Reference to struct of shared data
+ * @brief MPI process and thread optimized function to calculate sums
+ * @param thread_count Number of threads to create
  */
 void* mpi_calculate_sums(int thread_count);
 
@@ -64,4 +64,4 @@ void* mpi_calculate_sums(int thread_count);
 */
 void* print_all(shared_data_t* shared_data);
 
-#endif  // GOLDBACH_OMP_H
+#endif  // GOLDBACH_MPI_H

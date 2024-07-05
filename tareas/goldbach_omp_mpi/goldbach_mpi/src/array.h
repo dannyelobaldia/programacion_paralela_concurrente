@@ -45,6 +45,12 @@ int init_array(number_t* array);
 int add(number_t* array, int64_t num1, int64_t num2,
  int64_t num3);
 
+/**
+ * @brief Copy an array of sums into an number_t array
+ * @param sums Array of sums to be copied
+ * @param array Array to copy the sums to
+ * @param size Size of the sums array
+ */
 int add_sums(sum_t* sums, number_t* array, int size);
 
  /**

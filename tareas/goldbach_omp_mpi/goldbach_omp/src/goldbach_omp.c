@@ -2,7 +2,7 @@
 
 /**
  * @file goldbach_omp.c
- * @brief File for implementations of goldbach_optimized
+ * @brief File for implementations of goldbach omp
 */
 
 // HEADERS
